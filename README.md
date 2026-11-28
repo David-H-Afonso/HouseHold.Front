@@ -1,178 +1,74 @@
-# Household Front
+# Household
 
-React SPA for Household — a personal home management app covering food tracking, meal planning, dish templates, household tasks, rooms, and issue reporting.
+[English](README.md) · [Español](README.es.md) · [API](https://github.com/David-H-Afonso/HouseHold.Api) · [Actions](https://github.com/David-H-Afonso/HouseHold.Front/actions) · [Releases](https://github.com/David-H-Afonso/HouseHold.Front/releases)
 
-## Features
+Household is a self-hosted dashboard for what needs your attention today and how
+your home services are doing. It brings connected apps into one place with a single
+Household account.
 
-- **Food Items** — Shared ingredient/food catalogue with search
-- **Dish Templates** — Per-user dish/recipe definitions
-- **Meal Entries** — Log daily meals with date range filters
-- **Task Templates & Entries** — Manage recurring household tasks
-- **Rooms** — Define the rooms in your home
-- **Issues** — Report and track household issues per room
-- **Admin Panel** — User management for self-hosted instances
-- **JWT Auth** — Secure login with refresh token support
-- **Responsive** — Mobile-friendly layout
-- **Dark Theme** — Consistent dark UI with CSS custom properties
+![Household Home with sample tasks, tracking updates, and application health](docs/images/home-demo.webp)
 
-## Tech Stack
+*Home shown with demo data.*
 
-- **React 19** + TypeScript 5
-- **Vite** — Build tool
-- **Redux Toolkit** — State management with redux-persist
-- **React Router 7** — Client-side routing
-- **SCSS** — Modular styling with BEM naming
-- **SVG Icons** — via vite-plugin-svgr
+- **Home and Agenda:** see saved daily readings, work through tasks and browse the calendar.
+- **Library:** browse games, pick up a Jellyfin title, see Jellywatch releases and make Seerr requests.
+- **Seguimiento:** track manga, versions and prices. Preview a Watchboard backup before
+  importing it, or transfer widget preferences and sources as JSON.
+- **Services:** check app health, see workflow status and manage account connections.
+  Light and dark themes work on mobile and desktop.
 
-## Prerequisites
+## Run locally
 
-- [Node.js 20+](https://nodejs.org/)
-- Running Household API instance
+Install **Node.js 22.13+**, **npm 10+**, and start the
+[Household API](https://github.com/David-H-Afonso/HouseHold.Api).
 
-## Installation
-
-```bash
+```sh
+git clone https://github.com/David-H-Afonso/HouseHold.Front.git Household.Front
 cd Household.Front
-npm install
+npm ci --include=optional
+npm run dev -- --host localhost
 ```
 
-## Development
+Open **http://localhost:5173** and sign in with the account created by the API.
+The dev client uses `http://localhost:5019` by default. To use a different local API,
+set `VITE_API_BASE_URL` in `.env.local` and allow the web origin in the API's
+`CORS_ALLOWED_ORIGINS` setting. Keep browser configuration free of credentials.
 
-```bash
-cp .env.example .env
-# Edit .env with your API URL
-npm run dev
-# Available at http://localhost:5173
-```
+## Build and test
 
-## Production Build
-
-```bash
+```sh
+npm run lint
+npm run test -- --run
 npm run build
-# Output in dist/
+node scripts/versioning/cli.mjs install
 ```
 
-The built files are served by the nginx container in the Docker Compose setup.
+`npm run build` checks TypeScript and generates `dist/`. To test the compiled app
+locally, set `VITE_API_BASE_URL` before building and run `npm run preview -- --host localhost`.
+Allow `http://localhost:4173` in the API for Vite's default preview port.
 
-## Project Structure
+The Docker image serves the SPA with nginx. At container startup, `API_BASE_URL`
+(with `VITE_API_BASE_URL` as a fallback) becomes the browser's API URL. The default
+`/api` keeps requests on the same origin and proxies them to `household-api:8080`.
+The [Compose example](https://github.com/David-H-Afonso/HouseHold.Api/blob/main/docker-compose.example.yml)
+defines the API service. For same-origin proxying, put the web container on the
+same Docker network so it can resolve `household-api`.
 
-```
-Household.Front/
-├── public/              # Static assets
-└── src/
-    ├── assets/          # SVG icons, images
-    ├── components/
-    │   ├── Admin/       # Admin panel
-    │   ├── Auth/        # Login / protected route
-    │   ├── Header/      # App header
-    │   ├── Home/        # Home / dashboard
-    │   ├── Playground/  # Dev sandbox
-    │   ├── errors/      # Error boundary / route error
-    │   └── elements/    # Shared components
-    ├── environments/    # API base URL config + routes
-    ├── hooks/           # Custom React hooks
-    ├── layouts/         # App layout wrappers
-    ├── models/          # TypeScript interfaces matching API DTOs
-    ├── navigation/      # React Router config
-    ├── services/        # API service layer
-    ├── store/           # Redux slices & selectors
-    └── utils/           # Utility functions
-```
+## Versioning and support
 
-## Available Scripts
+The [commit and version rules](scripts/versioning/README.md) calculate a version
+from every Conventional Commit and keep the npm manifest and lockfile synchronized.
+Pushes to `ci/*` validate the range and build the amd64/arm64 image without publishing
+it. On `master`, Actions publish the tested HEAD as
+`ghcr.io/david-h-afonso/household-front:<version>` and a matching GitHub release.
+The workflow does not deploy to a host.
 
-| Script            | Description                   |
-| ----------------- | ----------------------------- |
-| `npm run dev`     | Start dev server              |
-| `npm run build`   | Type-check + production build |
-| `npm run lint`    | ESLint                        |
-| `npm run preview` | Preview production build      |
-
-## Docker
-
-```bash
-docker build -t household-web .
-docker run -p 80:80 -e VITE_API_BASE_URL=http://your-api:8080 household-web
-```
-
-See the root `docker-compose.casaos.yml` for CasaOS deployment.
-
-## Environment Variables
-
-| Variable            | Description     | Default                 |
-| ------------------- | --------------- | ----------------------- |
-| `VITE_API_BASE_URL` | Backend API URL | `http://localhost:8080` |
+If the frontend cannot connect, verify the API URL, allowed origin and `/health`.
+An application that is reachable but still needs account access will appear in
+Settings → Integrations. If `npm ci` reports missing native packages, use the
+committed lockfile and `npm ci --include=optional`. Report bugs in
+[GitHub Issues](https://github.com/David-H-Afonso/HouseHold.Front/issues).
 
 ## License
 
-MIT
-
-## Stack
-
-- **React 19** + **Vite 7** + **TypeScript 5.8**
-- **Redux Toolkit** + **redux-persist** (auth persisted to localStorage)
-- **react-router-dom 7**
-- **SASS** (sass-embedded)
-
-## Getting Started
-
-```bash
-npm install
-npm run dev
-```
-
-App runs at `http://localhost:5173`.
-
-## Environment Variables
-
-Create a `.env` file at the project root:
-
-```env
-VITE_API_BASE_URL=http://localhost:5019
-```
-
-In production the value is injected at container startup via `window.API_BASE_URL`.
-
-## Build
-
-```bash
-npm run build   # outputs to dist/
-npm run preview # preview production build locally
-```
-
-## Docker
-
-```bash
-# Build image
-docker build -t household-front .
-
-# Run (replace API_URL with your backend address)
-docker run -p 1125:80 -e HOUSEHOLD_API_URL=http://your-api:1127 household-front
-```
-
-Or use the provided `docker-compose.casaos.yml` for CasaOS deployment.
-
-## CI / CD
-
-GitHub Actions builds and pushes a multi-arch image to GHCR on every push to `master`:
-
-```
-ghcr.io/david-h-afonso/household-front:latest
-```
-
-## Project Structure
-
-```
-src/
-  components/      UI components
-  environments/    dev / prod environment configs
-  hooks/           shared custom hooks
-  models/          TypeScript types (api, store, components)
-  playground/      feature sections (Auth, Admin, Food, Dishes, Meals, Home)
-  router/          route definitions
-  services/        API service functions
-  store/           Redux store + feature slices
-  App.tsx
-  App.scss
-  main.tsx
-```
+[MIT](LICENSE.md). Bundled fonts retain their licenses in [`public/type/`](public/type/).
