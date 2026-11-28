@@ -1,0 +1,2 @@
+.githooks/* text eol=lf
+public/type/*-OFL.txt -text whitespace=-blank-at-eol

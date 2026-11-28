@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "productName": "Household Web",
+  "baselineCommit": "eb818d6b46f7b49448bed587d494bdc4799f5355",
+  "tagPrefix": "",
+  "allowedTypes": ["feat", "fix", "refactor", "test", "docs", "chore", "build", "ci"],
+  "releaseBranches": ["master"],
+  "files": [
+    { "path": "package.json", "format": "json", "pointers": [["version"]] },
+    { "path": "package-lock.json", "format": "json", "pointers": [["version"], ["packages", "", "version"]] }
+  ]
+}

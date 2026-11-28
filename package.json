@@ -1,8 +1,12 @@
 {
 	"name": "household-front",
 	"private": true,
-	"version": "2.0.0",
+	"version": "2.0.1",
 	"type": "module",
+	"engines": {
+		"node": ">=22.13.0",
+		"npm": ">=10"
+	},
 	"scripts": {
 		"dev": "vite",
 		"build": "tsc -b && vite build",
