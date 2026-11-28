@@ -89,7 +89,10 @@ export const apiRoutes = {
 	/** Dashboard */
 	dashboard: {
 		base: '/dashboard',
+		readings: '/dashboard/readings',
+		refresh: '/dashboard/readings/refresh',
 	},
+	tracking: { base: '/modules/tracking' },
 
 	/** App launcher */
 	apps: {

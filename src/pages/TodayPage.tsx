@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ExternalProviderLink, ModuleState, TodayTaskActionRow } from '@/components/Shared'
+import { ProviderModuleState } from '@/components/Shared/ProviderModuleState'
 import { useTodayModule } from '@/hooks'
 import { useUserPreferences } from '@/contexts/useUserPreferences'
 import type { TodayTask } from '@/models/api/Modules'
@@ -38,7 +39,7 @@ const sectionLabels: Record<string, string> = {
 	notapplicable: 'Not applicable',
 }
 
-const sectionOrder = ['available', 'overdue', 'pending', 'unavailable', 'upcoming', 'done', 'completed', 'missed', 'notapplicable']
+const sectionOrder = ['overdue', 'available', 'pending', 'unavailable', 'upcoming', 'done', 'completed', 'missed', 'notapplicable']
 
 export const TodayPage = () => {
 	const { preferences } = useUserPreferences()
@@ -64,20 +65,20 @@ export const TodayPage = () => {
 	const percent = progress?.total ? Math.round((completed / progress.total) * 100) : 0
 
 	return (
-		<div className='today-page'>
+		<div className='today-page page-stack'>
 			<header className='today-page__header'>
 				<div>
 					<ExternalProviderLink className='today-page__eyebrow' provider='doit'>DoIt</ExternalProviderLink>
 					<h1>Today</h1>
-					<p>{new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric', timeZone: preferences.timezone }).format(new Date(`${date}T12:00:00Z`))}</p>
+					<p>{new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(`${date}T12:00:00`))}</p>
 				</div>
-				<div className='today-page__date-controls' aria-label='Choose task date'>
+				<div className='today-page__date-controls' role='group' aria-label='Choose task date'>
 					<button type='button' onClick={() => setDate((current) => shiftDate(current, -1))} aria-label='Previous day'>
 						<svg viewBox='0 0 24 24' aria-hidden='true'><path d='m15 18-6-6 6-6' /></svg>
 					</button>
 					<label>
 						<span className='sr-only'>Task date</span>
-						<input name='taskDate' type='date' value={date} onChange={(event) => setDate(event.target.value)} />
+						<input name='taskDate' type='date' value={date} onChange={(event) => { if (event.target.value) setDate(event.target.value) }} />
 					</label>
 					<button type='button' onClick={() => setDate((current) => shiftDate(current, 1))} aria-label='Next day'>
 						<svg viewBox='0 0 24 24' aria-hidden='true'><path d='m9 18 6-6-6-6' /></svg>
@@ -86,8 +87,21 @@ export const TodayPage = () => {
 				</div>
 			</header>
 
-			{progress && !providerError && (
+			{providerError != null && <ProviderModuleState name='DoIt' provider='doit' failure={providerError} />}
+			{progress && !providerError && <div className='today-page__board'>
+				<div className='today-sections'>
+					{!loading && !sections.length && <ModuleState kind='empty' title='Nothing scheduled'>There are no tasks for this date.</ModuleState>}
+					{!loading && sections.map(([key, tasks]) => (
+						<section className={`today-section today-section--${key}`} key={key}>
+							<header><h2>{sectionLabels[key] ?? key}</h2><span>{tasks.length}</span></header>
+							<div className='today-section__list'>
+								{tasks.map(task => <TodayTaskActionRow key={task.occurrenceId} task={task} displayTimeZone={preferences.timezone} pending={pendingOccurrences.has(task.occurrenceId)} onAction={runAction} />)}
+							</div>
+						</section>
+					))}
+				</div>
 				<section className='today-progress' aria-label={`${completed} of ${progress.total} tasks resolved`}>
+					<h2>Day progress</h2>
 					<div className='today-progress__summary'>
 						<div><strong>{progress.pending}</strong><span>pending</span></div>
 						<div className='today-progress__percentage'><strong>{percent}%</strong><span>resolved</span></div>
@@ -107,25 +121,10 @@ export const TodayPage = () => {
 						<li><i className='is-pending' />Pending <strong>{progress.pending}</strong></li>
 					</ul>
 				</section>
-			)}
+			</div>}
 
 			{loading && <ModuleState kind='loading' title='Loading your day'>Getting the latest tasks from DoIt.</ModuleState>}
-			{providerError && <ModuleState kind='error' title='DoIt is not available'>Connect or review the DoIt provider to see today's tasks.</ModuleState>}
 			{actionError && <p className='today-page__action-error' role='alert'>{actionError}</p>}
-			{!loading && !providerError && data?.tasks.length === 0 && <ModuleState kind='empty' title='Nothing scheduled'>There are no tasks for this date.</ModuleState>}
-
-			{!loading && !providerError && sections.length > 0 && (
-				<div className='today-sections'>
-					{sections.map(([key, tasks]) => (
-						<section className={`today-section today-section--${key}`} key={key}>
-							<header><h2>{sectionLabels[key] ?? key}</h2><span>{tasks.length}</span></header>
-							<div className='today-section__list'>
-								{tasks.map((task) => <TodayTaskActionRow key={task.occurrenceId} task={task} displayTimeZone={preferences.timezone} pending={pendingOccurrences.has(task.occurrenceId)} onAction={runAction} />)}
-							</div>
-						</section>
-					))}
-				</div>
-			)}
 		</div>
 	)
 }

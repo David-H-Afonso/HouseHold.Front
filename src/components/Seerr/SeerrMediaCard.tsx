@@ -1,4 +1,4 @@
-import { FallbackImage } from '@/components/Shared'
+import { FallbackImage } from '@/components/Shared/FallbackImage'
 import type { SeerrMediaCard as SeerrMediaCardModel } from '@/models/api/Seerr'
 import { mediaStatusLabel, requestStatusLabel, seerrImageSource, statusClassName } from './seerrPresentation'
 

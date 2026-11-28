@@ -67,6 +67,7 @@ export interface HouseholdConnection {
 	connectedAt?: string | null
 	lastValidatedAt?: string | null
 	lastError?: string | null
+	hostedSettingsUrl?: string | null
 }
 
 export interface HouseholdAuthorizationResponse {

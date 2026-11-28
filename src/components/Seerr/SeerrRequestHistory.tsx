@@ -1,4 +1,5 @@
-import { FallbackImage, ModuleState } from '@/components/Shared'
+import { ModuleState } from '@/components/Shared'
+import { FallbackImage } from '@/components/Shared/FallbackImage'
 import type { SeerrRequest, SeerrRequestAction, SeerrRequestFilter, SeerrRequestList } from '@/models/api/Seerr'
 import { SeerrPagination } from './SeerrPagination'
 import { mediaStatusLabel, requestStatusLabel, seasonLabel, seerrImageSource, statusClassName } from './seerrPresentation'

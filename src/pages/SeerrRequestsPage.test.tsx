@@ -54,6 +54,7 @@ const emptyMedia = { page: 1, totalPages: 1, totalResults: 0, results: [] }
 
 describe('SeerrRequestsPage', () => {
 	beforeEach(() => {
+		vi.clearAllMocks()
 		mocks.useSelector.mockReturnValue(false)
 		mocks.discover.mockResolvedValue(emptyMedia)
 		mocks.search.mockResolvedValue(emptyMedia)
@@ -72,6 +73,7 @@ describe('SeerrRequestsPage', () => {
 	})
 
 	it('defaults ordinary users to their own requests and hides moderation', async () => {
+		const user = userEvent.setup()
 		mocks.session.mockResolvedValue(mappedSession())
 		mocks.requests.mockResolvedValue({
 			page: 1,
@@ -79,8 +81,9 @@ describe('SeerrRequestsPage', () => {
 			totalResults: 1,
 			results: [{ id: 12, mediaType: 'movie', tmdbId: 42, title: 'Dune', posterPath: '/raw-path.jpg', requestStatus: 1, mediaStatus: 2, is4k: false, requestedBy: 'Alex', requestedByUserId: 7, isMine: true, seasons: [], createdAt: '2026-08-01T10:00:00Z' }],
 		})
-		render(<MemoryRouter><SeerrRequestsPage /></MemoryRouter>)
+		render(<MemoryRouter initialEntries={['/media/requests']}><SeerrRequestsPage /></MemoryRouter>)
 
+		await user.click(await screen.findByRole('link', { name: 'Request history' }))
 		expect(await screen.findByText('Showing requests from your account.')).toBeInTheDocument()
 		await waitFor(() => expect(mocks.requests).toHaveBeenCalledWith('all', true, 1, expect.any(AbortSignal)))
 		expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
@@ -100,6 +103,8 @@ describe('SeerrRequestsPage', () => {
 		render(<MemoryRouter initialEntries={['/media/requests?q=%20Dune%20']}><SeerrRequestsPage /></MemoryRouter>)
 
 		await waitFor(() => expect(mocks.search).toHaveBeenCalledWith('Dune', 1, expect.any(AbortSignal)))
+		expect(mocks.requests).not.toHaveBeenCalled()
+		await user.click(await screen.findByRole('link', { name: 'Request history' }))
 		await waitFor(() => expect(mocks.requests).toHaveBeenCalledWith('all', false, 1, expect.any(AbortSignal)))
 		await user.click(await screen.findByRole('button', { name: 'Decline' }))
 		expect(screen.getByRole('dialog', { name: 'Decline this request?' })).toBeInTheDocument()

@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useState, type FormEvent } from 'react'
-import { FallbackImage } from '@/components/Shared'
-import type { CreateSeerrRequestBody, SeerrDetail, SeerrQuota, SeerrSession } from '@/models/api/Seerr'
+import { FallbackImage } from '@/components/Shared/FallbackImage'
+import type { CreateSeerrRequestBody, SeerrDetail, SeerrQuota, SeerrRequest, SeerrSession } from '@/models/api/Seerr'
 import { mediaStatusLabel, qualityStatusBlocksRequest, requestStatusLabel, seasonLabel, seerrImageSource, statusClassName } from './seerrPresentation'
 
 const quotaCopy = (quota: SeerrQuota | null, mediaLabel: string) => {
@@ -14,12 +14,18 @@ export const SeerrDetailContent = ({
 	session,
 	pending,
 	error,
+	confirmation,
+	needsHistory,
+	onViewHistory,
 	onRequest,
 }: {
 	detail: SeerrDetail
 	session: SeerrSession
 	pending: boolean
 	error: string | null
+	confirmation: SeerrRequest | null
+	needsHistory: boolean
+	onViewHistory: () => void
 	onRequest: (body: CreateSeerrRequestBody) => void
 }) => {
 	const standardPermission = detail.mediaType === 'movie' ? session.canRequestMovies : session.canRequestTv
@@ -48,10 +54,13 @@ export const SeerrDetailContent = ({
 	const quotaExhausted = Boolean(quota?.restricted && quota.remaining !== null && quota.remaining <= 0)
 	const movieUnavailable = detail.mediaType === 'movie' && qualityStatusBlocksRequest(selectedQualityStatus)
 	const noTvSeasons = detail.mediaType === 'tv' && selectableSeasons.length === 0
-	const selectionMissing = detail.mediaType === 'tv' && selectedSeasons.length === 0
-	const requestDisabled = pending || !hasPermission || quotaExhausted || movieUnavailable || noTvSeasons || selectionMissing
+	const availableSelection = selectedSeasons.filter(number => selectableSeasons.some(season => season.seasonNumber === number))
+	const selectionMissing = detail.mediaType === 'tv' && availableSelection.length === 0
+	const requestDisabled = pending || needsHistory || Boolean(confirmation) || !hasPermission || quotaExhausted || movieUnavailable || noTvSeasons || selectionMissing
+	const requestScope = detail.mediaType === 'movie' ? 'movie' : availableSelection.length === 1 ? '1 season' : `${availableSelection.length} seasons`
 	const currentMediaStatus = mediaStatusLabel(detail.mediaStatus)
 	const currentRequestStatus = requestStatusLabel(detail.requestStatus)
+	const artwork = seerrImageSource(detail.backdropPath) ?? seerrImageSource(detail.posterPath)
 
 	const toggleSeason = (seasonNumber: number, selected: boolean) => {
 		setSelectedSeasons((current) => selected
@@ -66,14 +75,14 @@ export const SeerrDetailContent = ({
 			mediaType: detail.mediaType,
 			mediaId: detail.tmdbId,
 			is4k,
-			...(detail.mediaType === 'tv' ? { seasons: selectedSeasons } : {}),
+			...(detail.mediaType === 'tv' ? { seasons: availableSelection } : {}),
 		})
 	}
 
 	return <div className='seerr-detail'>
-		<div className='seerr-detail__hero'>
-			<FallbackImage src={seerrImageSource(detail.backdropPath ?? detail.posterPath)} alt={`${detail.title} artwork`} fallbackLabel={detail.title} width={900} height={450} />
-		</div>
+		{artwork && <div className='seerr-detail__hero'>
+			<FallbackImage src={artwork} alt={`${detail.title} artwork`} fallbackLabel={detail.title} width={900} height={450} />
+		</div>}
 		<div className='seerr-detail__summary'>
 			<div className='seerr-detail__badges'>
 				<span>{mediaLabel}</span>
@@ -90,8 +99,11 @@ export const SeerrDetailContent = ({
 			<div><dt>Request status</dt><dd><span className={`seerr-status is-${statusClassName(currentRequestStatus)}`}>{currentRequestStatus}</span></dd></div>
 		</dl>
 
-		<form className='seerr-request-form' onSubmit={submit} aria-busy={pending}>
-			<div><h3>Request this title</h3><p>Household submits this through your mapped Seerr account.</p></div>
+		{confirmation ? <div className='seerr-request-form'>
+			<div role='status'><h3>Request recorded</h3><p>{confirmation.title ?? detail.title} · {confirmation.is4k ? '4K' : 'Standard'} · {requestStatusLabel(confirmation.requestStatus)}</p></div>
+			<button className='button-secondary' type='button' onClick={onViewHistory}>View request history</button>
+		</div> : <form className='seerr-request-form' onSubmit={submit} aria-busy={pending}>
+			<div><h3>Request this title</h3><p>{detail.mediaType === 'tv' ? 'Choose a quality and the seasons you want.' : 'Choose a quality.'}</p></div>
 			{!hasPermission && <p className='seerr-inline-message is-warning'>Your Seerr account cannot request {mediaLabel.toLowerCase()} titles.</p>}
 			{hasPermission && <>
 				<fieldset disabled={pending}>
@@ -104,15 +116,15 @@ export const SeerrDetailContent = ({
 				{detail.mediaType === 'tv' && <fieldset className='seerr-season-picker' disabled={pending || noTvSeasons}>
 					<legend>Seasons</legend>
 					<div className='seerr-season-picker__tools'>
-						<span>{selectedSeasons.length} selected</span>
+						<span>{availableSelection.length} selected</span>
 						<button type='button' onClick={() => setSelectedSeasons(selectableSeasons.map((season) => season.seasonNumber))}>Select available seasons</button>
 					</div>
-					{detail.seasons.length === 0 ? <p>No seasons were returned by Seerr.</p> : <div className='seerr-season-picker__list'>
+					{detail.seasons.length === 0 ? <p>No seasons were returned by Seerr.</p> : <div className='seerr-season-picker__list' role='group' aria-label='Available and requested seasons' tabIndex={detail.seasons.length > 5 ? 0 : undefined}>
 						{detail.seasons.map((season) => {
 							const status = is4k ? season.status4k : season.status
 							const unavailable = qualityStatusBlocksRequest(status)
 							return <label key={season.seasonNumber} className={unavailable ? 'is-unavailable' : ''}>
-								<input type='checkbox' name='seasons' checked={selectedSeasons.includes(season.seasonNumber)} disabled={unavailable} onChange={(event) => toggleSeason(season.seasonNumber, event.target.checked)} />
+								<input type='checkbox' name='seasons' checked={availableSelection.includes(season.seasonNumber)} disabled={unavailable} onChange={(event) => toggleSeason(season.seasonNumber, event.target.checked)} />
 								<span><strong>{season.name || seasonLabel(season.seasonNumber)}</strong><small>{season.episodeCount} episodes · {mediaStatusLabel(status)}</small></span>
 							</label>
 						})}
@@ -122,8 +134,11 @@ export const SeerrDetailContent = ({
 				{movieUnavailable && <p className='seerr-inline-message'>This quality is already {mediaStatusLabel(selectedQualityStatus).toLowerCase()}.</p>}
 				{noTvSeasons && <p className='seerr-inline-message'>No seasons are currently available to request in this quality.</p>}
 				{error && <p className='seerr-inline-message is-error' role='alert'>{error}</p>}
-				<button className='button-primary seerr-request-form__submit' type='submit' disabled={requestDisabled} aria-describedby={quotaId}>{pending ? 'Submitting request…' : `Request${is4k ? ' in 4K' : ''}`}</button>
+				<footer className='seerr-request-form__actions'>
+					<div className='seerr-request-form__review'><strong>{detail.title}</strong><span>{detail.mediaType === 'tv' && availableSelection.length > 0 ? `Seasons ${availableSelection.join(', ')} · ` : ''}{is4k ? '4K' : 'Standard'}</span></div>
+					{needsHistory ? <button className='button-secondary' type='button' onClick={onViewHistory}>Check request history</button> : <button className='button-primary seerr-request-form__submit' type='submit' disabled={requestDisabled} aria-describedby={quotaId}>{pending ? 'Submitting request…' : `Request ${selectionMissing ? 'seasons' : requestScope}${is4k ? ' in 4K' : ''}`}</button>}
+				</footer>
 			</>}
-		</form>
+		</form>}
 	</div>
 }

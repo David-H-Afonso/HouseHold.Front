@@ -2,14 +2,14 @@
 	display: grid;
 	place-items: center;
 	box-sizing: border-box;
-	background: linear-gradient(145deg, rgba(100, 116, 139, 0.22), rgba(30, 41, 59, 0.38));
-	color: currentColor;
+	background: var(--color-bg-alt);
+	color: var(--color-text-muted);
 }
 
 .image-fallback-state > span {
 	padding: 6px;
-	font-size: 0.68rem;
-	font-weight: 750;
-	line-height: 1.2;
+	font-size: .79rem;
+	font-weight: 570;
+	line-height: 1.35;
 	text-align: center;
 }

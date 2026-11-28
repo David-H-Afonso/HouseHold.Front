@@ -10,14 +10,15 @@ interface ExternalProviderLinkProps {
 	provider?: HouseholdProviderId
 	href?: string | null
 	className?: string
+	hideWithoutUrl?: boolean
 }
 
-export const ExternalProviderLink = ({ children, provider, href, className = '' }: ExternalProviderLinkProps) => {
+export const ExternalProviderLink = ({ children, provider, href, className = '', hideWithoutUrl = false }: ExternalProviderLinkProps) => {
 	const { links } = useProviderLinks()
 	const url = safeExternalUrl(href ?? (provider ? links[provider] : null))
 	const classes = ['external-provider-link', className].filter(Boolean).join(' ')
 
-	if (!url) return <span className={classes}>{children}</span>
+	if (!url) return hideWithoutUrl ? null : <span className={classes}>{children}</span>
 
 	return <a className={classes} href={url} target='_blank' rel='noopener noreferrer'>
 		<span>{children}</span>

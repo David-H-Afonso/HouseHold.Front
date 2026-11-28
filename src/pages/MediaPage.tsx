@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { ExternalProviderLink, FallbackImage, ModuleState } from '@/components/Shared'
+import { ExternalProviderLink, ModuleHeader, ModuleState } from '@/components/Shared'
+import { FallbackImage } from '@/components/Shared/FallbackImage'
+import { ProviderModuleState } from '@/components/Shared/ProviderModuleState'
 import type { MediaModuleResponse, UpcomingMedia } from '@/models/api/Modules'
 import { moduleService } from '@/services'
 import { safeExternalUrl } from '@/utils'
@@ -39,7 +41,7 @@ export const MediaPage = () => {
 	const { preferences } = useUserPreferences()
 	const [data, setData] = useState<MediaModuleResponse | null>(null)
 	const [loading, setLoading] = useState(true)
-	const [failed, setFailed] = useState(false)
+	const [failure, setFailure] = useState<unknown>(null)
 
 	useEffect(() => {
 		let active = true
@@ -47,7 +49,7 @@ export const MediaPage = () => {
 			.then((response) => {
 				if (active) setData({ ...response, upcoming: [...response.upcoming].sort((a, b) => upcomingTimestamp(a) - upcomingTimestamp(b)) })
 			})
-			.catch(() => { if (active) setFailed(true) })
+			.catch(reason => { if (active) setFailure(reason) })
 			.finally(() => { if (active) setLoading(false) })
 		return () => { active = false }
 	}, [])
@@ -61,33 +63,25 @@ export const MediaPage = () => {
 	const upcoming = data?.upcoming ?? []
 
 	return (
-		<div className='media-page'>
-			<header className='media-page__header'>
-				<div><ExternalProviderLink provider='jellywatch'>Jellywatch</ExternalProviderLink><h1>{data?.profile.displayName ? `${data.profile.displayName}'s watchlist` : 'Media'}</h1></div>
-				{data && !failed && <div className='media-page__signal' aria-label='Jellywatch connected'><i aria-hidden='true' />Live library</div>}
-			</header>
+		<div className='media-page page-stack'>
+			<ModuleHeader title={data?.profile.displayName ? `${data.profile.displayName}'s watchlist` : 'Watchlist'} eyebrow='Jellywatch'
+				actions={<ExternalProviderLink className='button-secondary' provider='jellywatch' hideWithoutUrl>Open Jellywatch</ExternalProviderLink>} />
 
 			{loading && <ModuleState kind='loading' title='Loading Jellywatch'>Collecting your profile, upcoming episodes and activity.</ModuleState>}
-			{failed && <ModuleState kind='error' title='Jellywatch is not available'>Connect or review the Jellywatch provider to see your media.</ModuleState>}
+			{failure != null && <ProviderModuleState name='Jellywatch' provider='jellywatch' failure={failure} />}
 
-			{data && !failed && <>
-				<section className='media-stats' aria-label='Profile totals'>
-					{stats.map(([label, value]) => <div key={label}><strong>{value}</strong><span>{label}</span></div>)}
-				</section>
-
+			{data && failure == null && <>
+				<div className='media-page__activity'>
 				<section className='media-section'>
-					<header><div><span className='media-section__eyebrow'>Today through the next 7 days</span><h2>Upcoming</h2></div><span>{upcoming.length} scheduled</span></header>
-					{upcoming.length === 0 ? <ModuleState kind='empty' title='No upcoming episodes'>Nothing is scheduled in [today, today + 7 days).</ModuleState> : (
+					<header><h2>Upcoming</h2><span>Next 7 days · {upcoming.length} scheduled</span></header>
+					{upcoming.length === 0 ? <ModuleState kind='empty' title='No upcoming episodes'>Nothing is scheduled for the next seven days.</ModuleState> : (
 						<div className='media-upcoming'>
 							{upcoming.map((item, index) => {
 								const url = safeExternalUrl(item.openUrl)
 								const content = <>
-									<div className='media-upcoming__poster'>
-									<FallbackImage src={item.posterUrl} alt={`${item.seriesTitle} poster`} fallbackLabel={item.seriesTitle} loading={index < 5 ? 'eager' : 'lazy'} />
-									<strong>{upcomingLabel(item, preferences.timezone)}</strong>
-										{item.batchCount > 1 && <b>+{item.batchCount - 1}</b>}
-									</div>
-								<div className='media-upcoming__info'><h3>{item.seriesTitle}</h3><p>{episodeCode(item.seasonNumber, item.episodeNumber)}{item.episodeName ? ` - ${item.episodeName}` : ''}</p></div>
+								<FallbackImage className='media-upcoming__poster' src={item.posterUrl} alt='' fallbackLabel={`${item.seriesTitle} poster`} loading='lazy' />
+								<div className='media-upcoming__info'><h3>{item.seriesTitle}</h3><p>{[episodeCode(item.seasonNumber, item.episodeNumber), item.episodeName, item.batchCount > 1 ? `+${item.batchCount - 1} episodes` : null].filter(Boolean).join(' · ')}</p></div>
+								<time className='media-upcoming__time'>{upcomingLabel(item, preferences.timezone)}</time>
 								</>
 								return url ? <a key={`${item.mediaItemId}-${index}`} href={url} target='_blank' rel='noopener noreferrer' className='media-upcoming__card'>{content}</a> : <article key={`${item.mediaItemId}-${index}`} className='media-upcoming__card'>{content}</article>
 							})}
@@ -96,7 +90,7 @@ export const MediaPage = () => {
 				</section>
 
 				<section className='media-section media-activity'>
-					<header><div><span className='media-section__eyebrow'>Latest updates</span><h2>Recent activity</h2></div><span>Last 3 events</span></header>
+					<header><h2>Recent activity</h2><span>{Math.min(3, data.activity.length)} recent watches</span></header>
 					{data.activity.length === 0 ? <ModuleState kind='empty' title='No recent activity'>Your latest watches will appear here.</ModuleState> : (
 						<div className='media-activity__list'>
 						{data.activity.slice(0, 3).map((item) => {
@@ -111,6 +105,10 @@ export const MediaPage = () => {
 							})}
 						</div>
 					)}
+				</section>
+				</div>
+				<section className='media-stats' aria-label='Profile totals'>
+					{stats.map(([label, value]) => <div key={label}><strong>{value}</strong><span>{label}</span></div>)}
 				</section>
 			</>}
 		</div>

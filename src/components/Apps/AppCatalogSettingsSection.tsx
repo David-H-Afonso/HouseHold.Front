@@ -83,7 +83,7 @@ const CatalogEditor = ({ item, onSaved }: { item: AdminAppCatalogItem; onSaved: 
 	return <article className='app-catalog-editor'>
 		<header>
 			<div><strong>{item.name}</strong><code>{item.id}</code></div>
-			<div className='app-catalog-editor__capabilities' aria-label={`${item.name} capabilities`}>
+			<div className='app-catalog-editor__capabilities' role='group' aria-label={`${item.name} capabilities`}>
 				<span>{item.monitoringEnabled ? 'Monitored' : 'Link only'}</span>
 				<span>{item.canUpdate ? 'Individual updates' : 'No updates'}</span>
 				<span>{item.canRollback ? 'Safe rollback' : 'No automatic rollback'}</span>

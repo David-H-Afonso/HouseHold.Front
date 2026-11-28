@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
-import { ExternalProviderLink, ModuleState } from '@/components/Shared'
+import { ExternalProviderLink, ModuleHeader, ModuleState } from '@/components/Shared'
+import { ProviderModuleState } from '@/components/Shared/ProviderModuleState'
 import type { WarcraftWeeklyItem, WarcraftWeeklyResponse } from '@/models/api/Modules'
 import { moduleService } from '@/services'
 import { useUserPreferences } from '@/contexts/useUserPreferences'
@@ -63,7 +64,7 @@ export const WarcraftPage = () => {
 	const { preferences } = useUserPreferences()
 	const [data, setData] = useState<WarcraftWeeklyResponse | null>(null)
 	const [loading, setLoading] = useState(true)
-	const [failed, setFailed] = useState(false)
+	const [failure, setFailure] = useState<unknown>(null)
 	const [filter, setFilter] = useState('unfinished')
 	const [pending, setPending] = useState<Set<number | string>>(() => new Set())
 	const [errors, setErrors] = useState<Record<string, string>>({})
@@ -72,7 +73,7 @@ export const WarcraftPage = () => {
 		let active = true
 		moduleService.warcraft()
 			.then((response) => { if (active) setData(response) })
-			.catch(() => { if (active) setFailed(true) })
+			.catch(reason => { if (active) setFailure(reason) })
 			.finally(() => { if (active) setLoading(false) })
 		return () => { active = false }
 	}, [])
@@ -102,24 +103,23 @@ export const WarcraftPage = () => {
 	}
 
 	return (
-		<div className='warcraft-page'>
-			<header className='warcraft-page__header'>
-				<div><ExternalProviderLink provider='warcraft-archive'>Warcraft Archive</ExternalProviderLink><h1>Weekly progress</h1><p>Track what is complete, what is due again, and what still needs attention.</p></div>
-				{data && <time dateTime={data.generatedAtUtc}>Updated {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone: preferences.timezone }).format(new Date(data.generatedAtUtc))}</time>}
-			</header>
+		<div className='warcraft-page page-stack'>
+			<ModuleHeader title='Weekly progress' description='Track activities that are complete, due again, or still pending.' eyebrow={<ExternalProviderLink provider='warcraft-archive'>Warcraft Archive</ExternalProviderLink>}
+				actions={data && <time className='warcraft-updated' dateTime={data.generatedAtUtc}>Updated {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone: preferences.timezone }).format(new Date(data.generatedAtUtc))}</time>} />
 			{loading && <ModuleState kind='loading' title='Loading the archive'>Reading your latest Warcraft week.</ModuleState>}
-			{failed && <ModuleState kind='error' title='Warcraft Archive is not available'>Connect or review the Warcraft Archive provider to see weekly progress.</ModuleState>}
-			{data && !failed && <>
+			{failure != null && <ProviderModuleState name='Warcraft Archive' provider='warcraft-archive' failure={failure} />}
+			{data && failure == null && <>
 				<section className='warcraft-summary' aria-label={`${data.summary.finished} completed and ${data.summary.remaining} remaining`}>
 					<div><span>Completed this week</span><strong>{data.summary.finished}</strong></div>
 					<div><span>Remaining</span><strong>{data.summary.remaining}</strong></div>
 					<div className='warcraft-summary__progress'><span>{data.summary.completionPercent}% complete</span><div aria-hidden='true'><i style={{ width: `${Math.min(100, Math.max(0, data.summary.completionPercent))}%` }} /></div><small>{data.summary.total} tracked activities</small></div>
 				</section>
 
-				<div className='warcraft-status-guide'>
+				<details className='warcraft-status-guide'>
+					<summary>Status guide</summary>
 					<p><strong>Finished</strong> means completed this week.</p>
 					<p><strong>Last week</strong> means completed last week and due again.</p>
-				</div>
+				</details>
 
 				<section className='warcraft-worklist'>
 					<header><div><span>Worklist</span><h2>Tracked content</h2></div><div className='warcraft-filters' aria-label='Filter Warcraft rows'>{filterOptions.map(([value, label, count]) => <button key={value} type='button' aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}<span>{count}</span></button>)}</div></header>

@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useModalFocus } from '@/hooks/useModalFocus'
 import { Icon } from './Icons'
 
@@ -15,7 +16,7 @@ export const DetailDrawer = ({ open, title, children, onClose }: DetailDrawerPro
 
 	if (!open) return null
 
-	return (
+	return createPortal(
 		<div className='drawer-backdrop' role='presentation' onMouseDown={(event) => {
 			if (event.target === event.currentTarget) onClose()
 		}}>
@@ -28,6 +29,7 @@ export const DetailDrawer = ({ open, title, children, onClose }: DetailDrawerPro
 				</header>
 				<div>{children}</div>
 			</aside>
-		</div>
+		</div>,
+		document.body,
 	)
 }

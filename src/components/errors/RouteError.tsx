@@ -1,10 +1,11 @@
 export const RouteError = () => {
 	return (
-		<div style={{ padding: '2rem', textAlign: 'center' }}>
-			<h1>500</h1>
-			<p>Something went wrong.</p>
-			<p>Please return home and try again.</p>
-			<a href='/'>← Back home</a>
-		</div>
+		<main className='route-error'>
+			<section className='route-error__content'>
+				<h1>This page couldn’t open</h1>
+				<p>Go back to Home to keep using Household.</p>
+				<a href='/dashboard' className='button-primary'>Back to Home</a>
+			</section>
+		</main>
 	)
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { ModuleHeader } from '@/components/Shared'
 import { useNavigate } from 'react-router-dom'
 import { useUserPreferences } from '@/contexts/useUserPreferences'
 import { authService } from '@/services'
@@ -52,7 +53,7 @@ export const SettingsProfilePage = () => {
 		}
 	}
 	return <div className='settings-page'>
-		<header><h2>Profile</h2><p>Control how Household presents time-sensitive information.</p></header>
+		<ModuleHeader title='Profile' description='Manage your timezone, appearance and password.' />
 		<section className='settings-section'>
 			<div><h3>Timezone</h3><p>Dates are stored in UTC and displayed in this IANA timezone. Browser fallback: <strong>{Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'}</strong>.</p></div>
 			<form onSubmit={(event) => { event.preventDefault(); void updatePreferences({ timezone: timezone.trim() || 'UTC' }) }}>
@@ -62,7 +63,13 @@ export const SettingsProfilePage = () => {
 		</section>
 		<section className='settings-section'>
 			<div><h3>Appearance</h3><p>Use your device theme or keep Household consistently light or dark.</p></div>
-			<label className='settings-field'><span>Theme</span><select value={preferences.visualPreference} onChange={(event) => void updatePreferences({ visualPreference: event.target.value as 'system' | 'light' | 'dark' })}><option value='system'>System</option><option value='light'>Light</option><option value='dark'>Dark</option></select></label>
+			<fieldset className='appearance-choices'><legend className='sr-only'>Theme</legend>
+				{(['system', 'light', 'dark'] as const).map(theme => <label key={theme} className={`appearance-choice appearance-choice--${theme}`}>
+					<input type='radio' name='theme' value={theme} checked={preferences.visualPreference === theme} onChange={() => void updatePreferences({ visualPreference: theme })} />
+					<span className='appearance-choice__preview' aria-hidden='true'><i /><i /><i /></span>
+					<strong>{theme === 'system' ? 'System' : theme === 'light' ? 'Light' : 'Dark'}</strong>
+				</label>)}
+			</fieldset>
 		</section>
 		<section className='settings-section'>
 			<div><h3>Change password</h3><p>Changing your password ends your Household sessions. You will need to sign in again on this and other devices.</p></div>

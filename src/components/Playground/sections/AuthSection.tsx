@@ -10,6 +10,7 @@ import {
 import { authService } from '@/services'
 import { useApiCall } from '@/hooks/useApiCall'
 import { ApiResultPanel } from '../elements/ApiResultPanel'
+import { Icon } from '@/components/Shared'
 
 export const AuthSection = () => {
 	const dispatch = useAppDispatch()
@@ -32,9 +33,9 @@ export const AuthSection = () => {
 			async () => {
 				const r = await dispatch(loginUser({ email, password }))
 				if (loginUser.rejected.match(r)) throw new Error(r.payload as string)
-				return r.payload
+				return { ...r.payload, accessToken: '[hidden]', refreshToken: '[hidden]' }
 			},
-			{ email, password }
+			{ email, password: '[hidden]' }
 		)
 
 	const handleMe = () => meActions.call(() => authService.me())
@@ -46,18 +47,18 @@ export const AuthSection = () => {
 				await authService.logout(refreshToken)
 				return { revoked: true }
 			},
-			{ refreshToken: refreshToken?.slice(0, 20) + '…' }
+			{ refreshToken: '[hidden]' }
 		)
 
 	const handleLogoutAll = () => logoutAllActions.call(() => authService.logoutAll())
 
 	return (
 		<section className='pg-section'>
-			<h2 className='pg-section__title'>A) Auth</h2>
+			<h2 className='pg-section__title'>Session</h2>
 
 			{/* Token state */}
 			<div className='pg-infobox'>
-				<strong>Status:</strong> {isAuthenticated ? '✅ Authenticated' : '❌ Not authenticated'}
+				<span className='playground__session-mark'><Icon name={isAuthenticated ? 'account' : 'alert'} /><strong>{isAuthenticated ? 'Authenticated' : 'Not authenticated'}</strong></span>
 				{user && (
 					<>
 						{' '}
@@ -65,33 +66,26 @@ export const AuthSection = () => {
 					</>
 				)}
 				<br />
-				{accessToken && (
-					<>
-						Access: <code>{accessToken.slice(0, 30)}…</code>
-						<br />
-					</>
-				)}
-				{refreshToken && (
-					<>
-						Refresh: <code>{refreshToken.slice(0, 30)}…</code>
-					</>
-				)}
+				{accessToken && <span>Access token present </span>}
+				{refreshToken && <span>· Renewal token present</span>}
 			</div>
 
 			{/* Login form */}
 			<div className='pg-form'>
 				<h3>POST /auth/login</h3>
 				<div className='pg-form__row'>
-					<label>Email</label>
+					<label htmlFor='pg-login-email'>Email</label>
 					<input
+						id='pg-login-email'
+						type='email'
 						value={email}
 						onChange={(e) => setEmail(e.target.value)}
 						placeholder='admin@local'
 					/>
 				</div>
 				<div className='pg-form__row'>
-					<label>Password</label>
-					<input type='password' value={password} onChange={(e) => setPassword(e.target.value)} />
+					<label htmlFor='pg-login-password'>Password</label>
+					<input id='pg-login-password' type='password' value={password} onChange={(e) => setPassword(e.target.value)} />
 				</div>
 				<button onClick={handleLogin} disabled={loginState.loading}>
 					Login

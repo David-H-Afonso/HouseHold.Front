@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { loginUser } from '@/store/features/auth/authSlice'
 import { selectAuthLoading, selectAuthError } from '@/store/features/auth/selector'
+import { Icon } from '@/components/Shared'
 
 export const Login = () => {
 	const dispatch = useAppDispatch()
@@ -13,6 +14,7 @@ export const Login = () => {
 
 	const [email, setEmail] = useState('')
 	const [password, setPassword] = useState('')
+	const [passwordVisible, setPasswordVisible] = useState(false)
 
 	const locationState = location.state as { from?: { pathname?: string }; message?: string } | null
 	const requestedPath = locationState?.from?.pathname
@@ -28,11 +30,10 @@ export const Login = () => {
 	}
 
 	return (
-		<div className='login'>
+		<main className='login' aria-label='Household sign in'>
 			<div className='login__card'>
-				<div className='login__brand' aria-hidden='true'>H</div>
-				<h1 className='login__title'>Household</h1>
-				<p className='login__subtitle'>Sign in to continue</p>
+				<h1 className='login__title'>Sign in</h1>
+				<p className='login__subtitle'>Use your Household account.</p>
 				{message && <p className='notice-banner' role='status'>{message}</p>}
 
 				<form className='login__form' onSubmit={handleSubmit}>
@@ -44,8 +45,7 @@ export const Login = () => {
 							type='email'
 							value={email}
 							onChange={(e) => setEmail(e.target.value)}
-							placeholder='admin@local'
-							autoComplete='email'
+							autoComplete='username'
 							spellCheck={false}
 							required
 						/>
@@ -53,16 +53,19 @@ export const Login = () => {
 
 					<div className='login__field'>
 						<label htmlFor='password'>Password</label>
-						<input
-							id='password'
-							name='password'
-							type='password'
-							value={password}
-							onChange={(e) => setPassword(e.target.value)}
-							placeholder='••••••••'
-							autoComplete='current-password'
-							required
-						/>
+						<div className='login__password'>
+							<input
+								id='password'
+								name='password'
+								type={passwordVisible ? 'text' : 'password'}
+								value={password}
+								onChange={(e) => setPassword(e.target.value)}
+								autoComplete='current-password'
+								spellCheck={false}
+								required
+							/>
+							<button type='button' aria-label={passwordVisible ? 'Hide password' : 'Show password'} aria-controls='password' onClick={() => setPasswordVisible(value => !value)}><Icon name={passwordVisible ? 'eyeOff' : 'eye'} /></button>
+						</div>
 					</div>
 
 					{error && <p className='login__error' role='alert'>{error}</p>}
@@ -72,6 +75,6 @@ export const Login = () => {
 					</button>
 				</form>
 			</div>
-		</div>
+		</main>
 	)
 }

@@ -45,7 +45,12 @@ export const UserPreferencesProvider = ({ children }: { children: ReactNode }) =
 		document.documentElement.style.colorScheme = theme === 'system' ? 'light dark' : theme
 		try { localStorage.setItem('household:theme', theme) } catch { /* Theme remains applied for this session. */ }
 		const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-		if (themeColor) themeColor.content = theme === 'dark' ? '#0b1220' : theme === 'light' ? '#f5f6f8' : (window.matchMedia('(prefers-color-scheme: dark)').matches ? '#0b1220' : '#f5f6f8')
+		const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
+		const updateChrome = () => { if (themeColor) themeColor.content = theme === 'dark' || theme === 'system' && systemTheme.matches ? '#15181f' : '#f5f6f9' }
+		updateChrome()
+		if (theme !== 'system') return
+		systemTheme.addEventListener('change', updateChrome)
+		return () => systemTheme.removeEventListener('change', updateChrome)
 	}, [preferences.visualPreference])
 
 	const persist = async (next: UserPreferences) => {

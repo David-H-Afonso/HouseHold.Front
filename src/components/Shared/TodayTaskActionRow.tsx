@@ -28,12 +28,13 @@ const completedLabel = (task: TodayTask, displayTimeZone?: string) => {
 interface TodayTaskActionRowProps {
 	task: TodayTask
 	pending: boolean
+	readOnly?: boolean
 	compact?: boolean
 	displayTimeZone?: string
 	onAction: (task: TodayTask, action: 'complete' | 'undo') => void
 }
 
-export const TodayTaskActionRow = ({ task, pending, compact = false, displayTimeZone, onAction }: TodayTaskActionRowProps) => {
+export const TodayTaskActionRow = ({ task, pending, readOnly = false, compact = false, displayTimeZone, onAction }: TodayTaskActionRowProps) => {
 	const [detailsOpen, setDetailsOpen] = useState(false)
 	const status = normalizeStatus(task.occurrenceStatus)
 	const completed = status === 'done' || status === 'completed'
@@ -45,7 +46,7 @@ export const TodayTaskActionRow = ({ task, pending, compact = false, displayTime
 				<input
 				type='checkbox'
 				checked={completed}
-				disabled={!actionable || pending}
+				disabled={!actionable || pending || readOnly}
 				onChange={() => onAction(task, completed ? 'undo' : 'complete')}
 				aria-label={completed ? `Undo completion for ${task.title}` : `Complete ${task.title}`}
 				/>

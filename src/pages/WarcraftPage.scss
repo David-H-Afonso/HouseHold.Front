@@ -1,64 +1,53 @@
 .warcraft-page {
-	--warcraft-panel: #181b29;
-	--warcraft-border: #2b3042;
-	display: grid;
-	gap: 18px;
-	min-height: calc(100dvh - var(--shell-space-8) * 2);
-	background: #10121c;
-	color: #edf0fa;
-	padding: clamp(18px, 3vw, 30px);
+	--warcraft-panel: var(--color-surface);
+	--warcraft-border: var(--color-border-subtle);
+	container: warcraft / inline-size;
 }
 
-.warcraft-page__header { display: flex; align-items: start; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--warcraft-border); padding-bottom: 16px; }
-.warcraft-page__header > div > .external-provider-link,
-.warcraft-worklist > header > div > span { color: #aeb5d4; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
-.warcraft-page__header h1 { margin: 4px 0; font-size: clamp(1.8rem, 4vw, 2.45rem); letter-spacing: -0.045em; }
-.warcraft-page__header p { max-width: 640px; margin: 0; color: #9ca5c2; }
-.warcraft-page__header time { color: #858eaa; font-size: 0.68rem; white-space: nowrap; }
+.warcraft-worklist > header > div > span, .warcraft-updated { color: var(--color-text-muted); font-size: .85rem; }
 
-.warcraft-summary { display: grid; grid-template-columns: auto auto minmax(220px, 1fr); gap: 10px; }
-.warcraft-summary > div { display: grid; min-width: 150px; align-content: center; border: 1px solid var(--warcraft-border); border-radius: 11px; background: var(--warcraft-panel); padding: 14px; }
-.warcraft-summary span { color: #aeb5ca; font-size: 0.7rem; font-weight: 700; }
-.warcraft-summary strong { margin-top: 3px; font-size: 1.75rem; line-height: 1; }
+.warcraft-summary { display: grid; grid-template-columns: minmax(125px, .7fr) minmax(110px,.55fr) minmax(200px, 1fr); gap: 1px; overflow: hidden; border: 1px solid var(--warcraft-border); border-radius: var(--radius-lg); background: var(--warcraft-border); }
+.warcraft-summary > div { display: grid; min-width: 0; align-content: center; gap: 3px; background: var(--warcraft-panel); padding: 16px; }
+.warcraft-summary span { color: var(--color-text-muted); font-size: .86rem; font-weight: 570; }
+.warcraft-summary strong { color: var(--color-accent); font-family: var(--font-display); font-size: 1.78rem; line-height: 1.1; }
 .warcraft-summary__progress { min-width: 0 !important; }
-.warcraft-summary__progress > div { height: 6px; margin: 9px 0 6px; overflow: hidden; border-radius: 999px; background: #2c3144; }
-.warcraft-summary__progress i { display: block; height: 100%; border-radius: inherit; background: #57c55a; }
-.warcraft-summary__progress small { color: #858eaa; font-size: 0.65rem; }
+.warcraft-summary__progress > div { height: 6px; margin: 6px 0 4px; overflow: hidden; border-radius: 999px; background: var(--color-bg-alt); }
+.warcraft-summary__progress i { display: block; height: 100%; border-radius: inherit; background: var(--status-ready); }
+.warcraft-summary__progress small { color: var(--color-text-muted); font-size: .79rem; }
 
-.warcraft-status-guide { display: flex; flex-wrap: wrap; gap: 8px 20px; border-left: 3px solid #7c8cff; background: #161a27; padding: 9px 12px; }
-.warcraft-status-guide p { margin: 0; color: #aeb5ca; font-size: 0.73rem; }
-.warcraft-status-guide strong { color: #eef1fb; }
+.warcraft-status-guide { border: 1px solid var(--warcraft-border); border-radius: var(--radius-sm); background: var(--warcraft-panel); padding: 0 13px; }
+.warcraft-status-guide summary { min-height: 44px; align-content: center; color: var(--color-accent); font-weight: 600; }
+.warcraft-status-guide p { margin: 0 0 8px; color: var(--color-text-muted); font-size: .87rem; }
+.warcraft-status-guide strong { color: var(--color-text); }
 
 .warcraft-worklist { min-width: 0; }
 .warcraft-worklist > header { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
 .warcraft-worklist h2 { margin: 3px 0 0; font-size: 1.05rem; }
-.warcraft-filters { display: flex; max-width: 100%; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
-.warcraft-filters button { display: inline-flex; flex: 0 0 auto; min-height: 44px; align-items: center; gap: 6px; border: 1px solid #363c51; border-radius: 999px; background: #181b29; color: #b9bfd3; padding: 0 10px; font: inherit; font-size: 0.69rem; font-weight: 750; cursor: pointer; }
-.warcraft-filters button span { display: grid; min-width: 18px; height: 18px; place-items: center; border-radius: 999px; background: #2c3144; font-size: 0.6rem; }
-.warcraft-filters button[aria-pressed='true'] { border-color: #7c8cff; background: rgba(124, 140, 255, 0.14); color: #fff; }
+.warcraft-filters { display: flex; max-width: 100%; flex-wrap: wrap; gap: 5px; }
+.warcraft-filters button { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-control); color: var(--color-text-muted); padding: 5px 10px; font-size: .86rem; font-weight: 590; }
+.warcraft-filters button span { color: var(--color-text-muted); font-family: var(--font-data); font-size: .75rem; }
+.warcraft-filters button[aria-pressed='true'] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-text); }
 
-.warcraft-rows { display: grid; gap: 6px; }
-.warcraft-row { display: grid; grid-template-columns: minmax(210px, 1.45fr) minmax(130px, .85fr) repeat(4,minmax(90px,.6fr)) minmax(140px,.8fr); align-items: center; gap: 12px; border: 1px solid var(--warcraft-border); border-left: 3px solid var(--status-color); border-radius: 9px; background: var(--warcraft-panel); padding: 11px 12px; }
+.warcraft-rows { display: grid; overflow: hidden; border: 1px solid var(--warcraft-border); border-radius: var(--radius-lg); background: var(--warcraft-panel); }
+.warcraft-row { display: grid; min-width: 0; grid-template-columns: minmax(175px, 1.45fr) minmax(100px, .85fr) repeat(4,minmax(73px,.65fr)) minmax(120px,.8fr); align-items: center; gap: 10px; border-inline-start: 2px solid var(--status-color); padding: 11px 12px; }
+.warcraft-row + .warcraft-row { border-top: 1px solid var(--warcraft-border); }
 .warcraft-row > div { display: grid; min-width: 0; gap: 2px; }
-.warcraft-row > div > span:not(.warcraft-status-pill) { color: #7f89a7; font-size: 0.58rem; font-weight: 750; letter-spacing: 0.05em; text-transform: uppercase; }
+.warcraft-row > div > span:not(.warcraft-status-pill) { color: var(--color-text-muted); font-size: .76rem; font-weight: 540; }
 .warcraft-row strong,
 .warcraft-row small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.warcraft-row strong { font-size: 0.77rem; }
-.warcraft-row small { color: #939cb8; font-size: 0.65rem; }
+.warcraft-row strong { font-size: .89rem; font-weight: 610; }
+.warcraft-row small { color: var(--color-text-muted); font-size: .77rem; }
 .warcraft-row__content { grid-template-columns: auto minmax(0, 1fr); }
 .warcraft-row__content strong,
 .warcraft-row__content small { grid-column: 2; }
-.warcraft-status-pill { grid-row: 1 / 3; align-self: center; border: 1px solid color-mix(in srgb, var(--status-color) 72%, #fff); border-radius: 6px; background: color-mix(in srgb, var(--status-color) 18%, #171a27); color: #fff; padding: 4px 6px; font-size: 0.61rem; font-weight: 800; white-space: nowrap; }
-.warcraft-row__action{display:grid;gap:3px}.warcraft-row__action span{color:#7f89a7;font-size:.58rem;font-weight:750;text-transform:uppercase}.warcraft-row__action select{min-height:44px;border:1px solid #3b4259;border-radius:7px;background:#10121c;color:#edf0fa;padding:0 7px;font-size:.7rem}.warcraft-row__error{grid-column:1/-1;margin:0;border-left:3px solid #ef4444;background:#2a171c;padding:7px 9px;color:#fecaca;font-size:.7rem}
-.warcraft-worklist__empty { border: 1px dashed #343a4e; border-radius: 9px; margin: 0; padding: 18px; color: #939cb8; text-align: center; }
-.warcraft-page .module-state { border-color: var(--warcraft-border); background: var(--warcraft-panel); color: #edf0fa; }
-.warcraft-page .module-state p { color: #929ab9; }
-.warcraft-page .module-state a { color: #aeb9ff; }
-.warcraft-page :focus-visible { outline: 3px solid #7c8cff; outline-offset: 2px; }
+.warcraft-status-pill { grid-row: 1 / 3; align-self: center; border: 1px solid color-mix(in srgb, var(--status-color) 50%, var(--color-border)); border-radius: 5px; background: var(--color-bg-alt); color: var(--color-text); padding: 4px 6px; font-size: .73rem; font-weight: 620; white-space: nowrap; }
+.warcraft-row__action { display: grid; min-width: 0; gap: 3px; }
+.warcraft-row__action span { color: var(--color-text-muted); font-size: .76rem; font-weight: 550; }
+.warcraft-row__action select { width: 100%; min-height: 44px; padding: 4px 8px; }
+.warcraft-row__error { grid-column: 1 / -1; margin: 0; border-inline-start: 2px solid var(--color-danger); background: var(--color-error-bg); color: var(--color-error-text); padding: 7px 9px; font-size: .84rem; }
+.warcraft-worklist__empty { margin: 0; border: 1px solid var(--warcraft-border); border-radius: var(--radius-md); background: var(--warcraft-panel); color: var(--color-text-muted); padding: 18px; }
 
-@media (max-width: 1100px) {
-	.warcraft-page__header { flex-direction: column; }
-	.warcraft-page__header > div { min-width: 0; }
+@container warcraft (max-width: 960px) {
 	.warcraft-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.warcraft-summary__progress { grid-column: 1 / -1; }
 	.warcraft-worklist > header { align-items: start; flex-direction: column; }
@@ -67,9 +56,7 @@
 	.warcraft-row__content { grid-column: 1 / -1; }
 }
 
-@media (max-width: 520px) {
-	.warcraft-page{padding:18px 16px}
-	.warcraft-page__header { flex-direction: column; }
+@container warcraft (max-width: 520px) {
 	.warcraft-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.warcraft-summary > div { min-width: 0; }
 	.warcraft-row { grid-template-columns: 1fr 1fr; gap: 10px; }

@@ -55,8 +55,8 @@ class ModuleService {
 		})
 	}
 
-	pokemonTags(): Promise<PokemonTagOption[]> {
-		return customFetch<PokemonTagOption[]>(pokemon.tags)
+	pokemonTags(signal?: AbortSignal): Promise<PokemonTagOption[]> {
+		return customFetch<PokemonTagOption[]>(pokemon.tags, { signal })
 	}
 
 	downloadPokemon(id: number): Promise<{ blob: Blob; fileName: string | null }> {

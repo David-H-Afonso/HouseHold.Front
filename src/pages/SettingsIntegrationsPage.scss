@@ -1,0 +1,21 @@
+.connection-explainer { display: flex; align-items: flex-start; gap: 12px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); background: var(--color-accent-soft); padding: 14px; }
+.connection-explainer svg { width: 21px; height: 21px; flex: none; color: var(--color-accent); }
+.connection-explainer p, .connection-hosted { margin: 3px 0 0; color: var(--color-text-muted); }
+.connection-hosted { border-inline-start: 2px solid var(--color-accent); padding-inline-start: 12px; }
+.connection-directory { display: grid; min-width: 0; gap: 1px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); background: var(--color-border-subtle); }
+.connection-directory .connection-card { display: grid; grid-template-columns: minmax(185px, .7fr) minmax(120px, 1fr) minmax(min-content, .8fr); align-items: start; border: 0; border-radius: 0; padding: 6px 0; scroll-margin-top: 130px; }
+.connection-directory .connection-card:first-child { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.connection-directory .connection-card:last-child { border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.connection-directory .connection-card:only-child { border-radius: var(--radius-lg); }
+.connection-directory .connection-card:target { box-shadow: inset 3px 0 var(--color-accent); }
+.connection-directory .connection-card__header, .connection-directory .connection-card__actions { border: 0; }
+.connection-directory .connection-card__actions { align-items: flex-start; justify-content: flex-end; }
+.connection-card__actions svg { width: 15px; height: 15px; flex: none; }
+.connection-directory .connection-card__body { gap: 3px; }
+.connection-directory .connection-card__body:empty { padding: 0; }
+.connection-directory .connection-permissions summary { min-height: 44px; padding-block: 10px; color: var(--color-accent); font-weight: 610; cursor: pointer; }
+@container settings-content (max-width: 810px) {
+	.connection-directory .connection-card { grid-template-columns: minmax(0, 1fr); }
+	.connection-directory .connection-card__body { padding-top: 0; }
+	.connection-directory .connection-card__actions { justify-content: flex-start; padding-top: 4px; }
+}

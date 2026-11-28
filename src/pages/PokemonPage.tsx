@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
-import { ExternalProviderLink, FallbackImage, Icon, ModuleState } from '@/components/Shared'
+import { ExternalProviderLink, Icon, ModuleHeader, ModuleState } from '@/components/Shared'
+import { FallbackImage } from '@/components/Shared/FallbackImage'
+import { ProviderModuleState } from '@/components/Shared/ProviderModuleState'
 import { useUserPreferences } from '@/contexts/useUserPreferences'
 import type { PokemonSpriteSource } from '@/models/api/Preferences'
 import type { PokemonModuleItem, PokemonModuleResponse, PokemonTagOption } from '@/models/api/Modules'
 import { moduleService } from '@/services'
 import { safeExternalUrl } from '@/utils'
-import './PokemonPage.scss'
+import './PokemonCollection.scss'
 
 const TAKE = 24
 
@@ -42,7 +44,7 @@ export const PokemonPage = () => {
 	const [data, setData] = useState<PokemonModuleResponse | null>(null)
 	const [tags, setTags] = useState<PokemonTagOption[]>([])
 	const [loading, setLoading] = useState(true)
-	const [listFailed, setListFailed] = useState(false)
+	const [listFailure, setListFailure] = useState<unknown>(null)
 	const [tagsFailed, setTagsFailed] = useState(false)
 	const [downloading, setDownloading] = useState<number | null>(null)
 	const [downloadError, setDownloadError] = useState<string | null>(null)
@@ -67,10 +69,10 @@ export const PokemonPage = () => {
 	useEffect(() => {
 		let active = true
 		setLoading(true)
-		setListFailed(false)
+		setListFailure(null)
 		moduleService.pokemon({ search: query, tagIds: selectedTags, skip, take: TAKE, spriteSource: preferences.pokemonSpriteSource })
 			.then((response) => { if (active) setData(response) })
-			.catch(() => { if (active) setListFailed(true) })
+			.catch(reason => { if (active) setListFailure(reason) })
 			.finally(() => { if (active) setLoading(false) })
 		return () => { active = false }
 	}, [query, selectedTags, skip, preferences.pokemonSpriteSource])
@@ -78,7 +80,7 @@ export const PokemonPage = () => {
 	const page = data ? Math.floor(data.skip / data.take) + 1 : 1
 	const pages = data ? Math.max(1, Math.ceil(data.total / data.take)) : 1
 	const categories = useMemo(() => [...new Set(tags.map((tag) => tag.category).filter(Boolean))], [tags])
-	const failed = listFailed || tagsFailed
+	const failed = listFailure != null
 
 	const toggleTag = (id: number) => {
 		setSkip(0)
@@ -94,32 +96,33 @@ export const PokemonPage = () => {
 	}
 
 	return (
-		<div className='pokemon-page'>
-			<header className='pokemon-page__header'>
-				<div><ExternalProviderLink provider='beast-vault'>Beast Vault</ExternalProviderLink><div className='pokemon-page__title-row'><h1>Pokémon collection</h1>{data && <strong>{data.total}<span>Pokémon</span></strong>}</div></div>
-			</header>
+		<div className='pokemon-page page-stack'>
+			<div className='pokemon-page__title-row'><ModuleHeader title='Pokémon collection' eyebrow={<ExternalProviderLink provider='beast-vault'>Beast Vault</ExternalProviderLink>}
+				actions={data && <span className='pokemon-total'><strong>{data.total}</strong> Pokémon</span>} /></div>
 
-			<section className='pokemon-filters' aria-label='Collection filters'>
-				<label className='pokemon-sprite-source'><span className='sr-only'>Sprite source</span><select value={preferences.pokemonSpriteSource} onChange={(event) => updatePreferences({ pokemonSpriteSource: event.target.value as PokemonSpriteSource })}><option value='home'>HOME</option><option value='artwork'>Artwork</option><option value='default'>Default</option><option value='showdown'>Showdown</option><option value='github'>GitHub</option></select></label>
+			{(!failed || data) && <section className='pokemon-filters' aria-label='Collection filters'>
+				<label className='pokemon-sprite-source'><span className='sr-only'>Sprite source</span><Icon name='pokemon' /><select value={preferences.pokemonSpriteSource} onChange={(event) => updatePreferences({ pokemonSpriteSource: event.target.value as PokemonSpriteSource })}><option value='home'>HOME</option><option value='artwork'>Artwork</option><option value='default'>Default</option><option value='showdown'>Showdown</option><option value='github'>GitHub</option></select></label>
 				<label className='pokemon-search'>
 					<span className='sr-only'>Search Pokémon</span>
 					<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='11' cy='11' r='7' /><path d='m20 20-4-4' /></svg>
 					<input name='pokemonSearch' value={search} onChange={(event) => setSearch(event.target.value)} placeholder='Search species or nickname…' autoComplete='off' />
 					{search && <button type='button' onClick={() => setSearch('')} aria-label='Clear search'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='m6 6 12 12M18 6 6 18' /></svg></button>}
 				</label>
-				{tags.length > 0 && <div className='pokemon-tag-filter'>
-					<div className='pokemon-tag-filter__heading'><span>Tags</span>{categories.length > 0 && <small>{categories.length} groups</small>}{selectedTags.length > 0 && <button type='button' onClick={() => { setSelectedTags([]); setSkip(0) }}>Clear</button>}</div>
+				{tagsFailed && !failed && <p className='muted pokemon-tag-filter'>Tags could not be loaded. Search by species or nickname.</p>}
+				{tags.length > 0 && <details className='pokemon-tag-filter'>
+					<summary className='pokemon-tag-filter__heading'><span>Filter by tags{selectedTags.length > 0 && ` · ${selectedTags.length} selected`}</span>{categories.length > 0 && <small>{categories.length} groups</small>}</summary>
+					{selectedTags.length > 0 && <button type='button' className='button-secondary' onClick={() => { setSelectedTags([]); setSkip(0) }}>Clear tags</button>}
 					<div className='pokemon-tag-filter__list'>
 											{tags.map((tag) => <button className={tag.imageUrl ? 'has-image' : undefined} key={tag.id} type='button' aria-pressed={selectedTags.includes(tag.id)} onClick={() => toggleTag(tag.id)} style={{ '--tag-color': tag.colorHex || '#68d5c4' } as CSSProperties}>
 							{tag.imageUrl && <FallbackImage src={tag.imageUrl} alt='' width={20} height={20} />}<span>{tag.name}</span><strong>{tag.pokemonCount}</strong>
 						</button>)}
 					</div>
-				</div>}
-			</section>
+				</details>}
+			</section>}
 			{downloadError && <p className='pokemon-download-error' role='alert'>{downloadError}</p>}
 
 			{loading && !data && <ModuleState kind='loading' title='Opening the vault'>Loading your Pokémon collection.</ModuleState>}
-			{failed && <ModuleState kind='error' title='Beast Vault is not available'>Connect or review the Beast Vault provider to browse your collection.</ModuleState>}
+			{failed && <ProviderModuleState name='Beast Vault' provider='beast-vault' failure={listFailure} />}
 			{!loading && !failed && data?.items.length === 0 && <ModuleState kind='empty' title='No Pokémon found'>Try another search or remove one of the selected tags.</ModuleState>}
 
 			{data && data.items.length > 0 && !failed && <>

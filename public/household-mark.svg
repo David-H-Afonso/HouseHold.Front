@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Household">
-  <rect width="64" height="64" rx="16" fill="#253247"/>
-  <path d="M17 47V27l15-12 15 12v20H37V35H27v12H17Z" fill="#fff"/>
+  <rect width="64" height="64" rx="13" fill="#263d75"/>
+  <path d="M15 30 32 15l17 15v20H15V30Z" fill="none" stroke="#eef3ff" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M32 29v21M15 36h17" fill="none" stroke="#eef3ff" stroke-width="3"/>
+  <path d="M38 43h5" fill="none" stroke="#bdceff" stroke-width="3" stroke-linecap="round"/>
 </svg>

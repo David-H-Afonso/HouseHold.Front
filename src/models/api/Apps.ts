@@ -32,6 +32,8 @@ export interface CasaOsConfig {
 	configured: boolean
 	hasToken: boolean
 	hasRefreshToken: boolean
+	connectionState?: 'connected' | 'reconnect_required' | 'unreachable' | 'pending' | 'unreadable' | 'renewal_missing' | 'not_configured' | null
+	lastCheckedAt?: string | null
 }
 
 export interface UpdateCasaOsConfigRequest {

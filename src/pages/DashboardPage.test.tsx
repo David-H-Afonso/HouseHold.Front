@@ -13,40 +13,21 @@ const LocationProbe = () => {
 
 const mocks = vi.hoisted(() => ({
 	usePreferences: vi.fn(),
-	games: vi.fn(),
-	media: vi.fn(),
-	warcraft: vi.fn(),
-	apps: vi.fn(),
-	pokemon: vi.fn(),
-	jellyfin: vi.fn(),
-	workflows: vi.fn(),
-	calendar: vi.fn(),
+	readings: vi.fn(),
+	requestRefresh: vi.fn(),
 }))
 
 vi.mock('@/contexts/useUserPreferences', () => ({ useUserPreferences: mocks.usePreferences }))
-vi.mock('@/hooks', () => ({
-	useTodayModule: () => ({ data: null, loading: false, providerError: false, actionError: null, pendingOccurrences: new Set(), refetch: vi.fn(), runAction: vi.fn() }),
-}))
-vi.mock('@/services/AppCatalogService', () => ({ appCatalogService: { list: mocks.apps } }))
-vi.mock('@/services', () => ({
-	gamesService: { list: mocks.games },
-	moduleService: { media: mocks.media, warcraft: mocks.warcraft, pokemon: mocks.pokemon, calendarEvents: mocks.calendar },
-	operationsService: { jellyfin: mocks.jellyfin, workflows: mocks.workflows },
-}))
+vi.mock('@/services/DashboardService', () => ({ dashboardService: { readings: mocks.readings, requestRefresh: mocks.requestRefresh } }))
+vi.mock('@/services', () => ({ moduleService: {} }))
 
 describe('Dashboard navigation', () => {
 	beforeEach(() => {
 		const preferences = createDefaultPreferences()
 		preferences.gameStatusIds = [1]
 		mocks.usePreferences.mockReturnValue({ preferences, ready: true })
-		mocks.games.mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 30 })
-		mocks.media.mockResolvedValue({ profile: { displayName: '', totalSeriesWatching: 0, totalSeriesCompleted: 0, totalMoviesSeen: 0, totalEpisodesSeen: 0 }, activity: [], upcoming: [] })
-		mocks.warcraft.mockResolvedValue({ generatedAtUtc: '', summary: { total: 0, notStarted: 0, pending: 0, inProgress: 0, lastDay: 0, lastWeek: 0, finished: 0, remaining: 0, completionPercent: 0 }, items: [] })
-		mocks.apps.mockResolvedValue([])
-		mocks.pokemon.mockResolvedValue({ items: [], total: 0, skip: 0, take: 12 })
-		mocks.jellyfin.mockResolvedValue({ openUrl: 'https://jellyfin.example.test', continueWatching: [], nextUp: [], dashboardItems: [], usedNextUpFallback: false })
-		mocks.workflows.mockResolvedValue({ generatedAtUtc: '', degraded: false, repositories: [] })
-		mocks.calendar.mockResolvedValue([])
+		mocks.readings.mockResolvedValue({ games: { state: 'ready', data: [] } })
+		mocks.requestRefresh.mockResolvedValue(undefined)
 	})
 
 	it('keeps dashboard arrows as explicitly labelled same-tab router links', async () => {
@@ -64,7 +45,7 @@ describe('Dashboard navigation', () => {
 		expect(internal).not.toHaveAttribute('target')
 		expect(screen.getByRole('region', { name: "Today's tasks" })).toBeInTheDocument()
 		expect(screen.queryByRole('heading', { name: "Today's tasks" })).not.toBeInTheDocument()
-		await waitFor(() => expect(mocks.games).toHaveBeenCalled())
+		await waitFor(() => expect(mocks.readings).toHaveBeenCalledTimes(1))
 	})
 
 	it('submits a trimmed quick search to the native requests page in the same tab', async () => {
@@ -76,11 +57,26 @@ describe('Dashboard navigation', () => {
 			</ProviderLinksContext.Provider>
 		</MemoryRouter>)
 
+		await user.click(screen.getByText('Find a movie or TV show', { selector: 'summary' }))
 		const input = screen.getByRole('searchbox', { name: 'Find a movie or TV show' })
 		expect(input).toHaveAttribute('maxlength', '256')
 		await user.type(input, '  Dune: Part Two  ')
 		await user.click(screen.getByRole('button', { name: 'Search requests' }))
 
 		expect(screen.getByLabelText('Current route')).toHaveTextContent('/media/requests?q=Dune%3A+Part+Two')
+	})
+
+	it('keeps saved data visible when a provider fails and queues refresh without clearing the cards', async () => {
+		mocks.readings.mockResolvedValue({
+			games: { state: 'stale', data: [{ id: 8, name: 'A saved game' }], lastSuccessAt: '2026-11-28T13:00:00Z' },
+			today: { state: 'unavailable', data: null, errorCode: 'provider_reconnect_required' },
+		})
+		const user = userEvent.setup()
+		render(<MemoryRouter><ProviderLinksContext.Provider value={{ links: {} }}><DashboardPage /></ProviderLinksContext.Provider></MemoryRouter>)
+		expect(await screen.findByText('A saved game')).toBeInTheDocument()
+		expect(screen.getByText('Connect your account')).toBeInTheDocument()
+		await user.click(screen.getByRole('button', { name: 'Refresh' }))
+		expect(mocks.requestRefresh).toHaveBeenCalledTimes(1)
+		expect(screen.getByText('A saved game')).toBeInTheDocument()
 	})
 })

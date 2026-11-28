@@ -35,7 +35,7 @@ const applyOptimisticStatus = (data: TodayModuleResponse, occurrenceId: string, 
 export const useTodayModule = (date: string, timeZoneId?: string, poll = true) => {
 	const [data, setData] = useState<TodayModuleResponse | null>(null)
 	const [loading, setLoading] = useState(true)
-	const [providerError, setProviderError] = useState(false)
+	const [providerError, setProviderError] = useState<unknown>(null)
 	const [actionError, setActionError] = useState<string | null>(null)
 	const [pendingOccurrences, setPendingOccurrences] = useState<Set<string>>(() => new Set())
 	const pendingOccurrencesRef = useRef(new Set<string>())
@@ -56,11 +56,11 @@ export const useTodayModule = (date: string, timeZoneId?: string, poll = true) =
 			const response = await moduleService.today(date, timeZoneId)
 			if (mountedRef.current && requestId === requestIdRef.current) {
 				setData(response)
-				setProviderError(false)
+				setProviderError(null)
 			}
 			return response
-		} catch {
-			if (mountedRef.current && requestId === requestIdRef.current) setProviderError(true)
+		} catch (reason) {
+			if (mountedRef.current && requestId === requestIdRef.current) setProviderError(reason)
 			return null
 		} finally {
 			if (mountedRef.current && requestId === requestIdRef.current) setLoading(false)

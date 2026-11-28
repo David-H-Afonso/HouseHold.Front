@@ -8,6 +8,7 @@ const AppsPage = lazy(() => import('@/pages/AppsPage').then((module) => ({ defau
 const ChangePasswordPage = lazy(() => import('@/pages/ChangePasswordPage').then((module) => ({ default: module.ChangePasswordPage })))
 const CalendarPage = lazy(() => import('@/pages/CalendarPage').then((module) => ({ default: module.CalendarPage })))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage').then((module) => ({ default: module.DashboardPage })))
+const TrackingPage = lazy(() => import('@/features/tracking/TrackingPage').then((module) => ({ default: module.TrackingPage })))
 const GamesPage = lazy(() => import('@/pages/GamesPage').then((module) => ({ default: module.GamesPage })))
 const JellyfinPage = lazy(() => import('@/pages/JellyfinPage').then((module) => ({ default: module.JellyfinPage })))
 const InviteAcceptPage = lazy(() => import('@/pages/InviteAcceptPage').then((module) => ({ default: module.InviteAcceptPage })))
@@ -39,6 +40,7 @@ export const router = createBrowserRouter([
 	{ path: '/calendar', element: protectedPage(<CalendarPage />), errorElement: <RouteError /> },
 	{ path: '/apps', element: protectedPage(<AppsPage />), errorElement: <RouteError /> },
 	{ path: '/games', element: protectedPage(<GamesPage />), errorElement: <RouteError /> },
+	{ path: '/seguimiento', element: protectedPage(<TrackingPage />), errorElement: <RouteError /> },
 	{ path: '/media', element: protectedPage(<MediaPage />), errorElement: <RouteError /> },
 	{ path: '/media/requests', element: protectedPage(<SeerrRequestsPage />), errorElement: <RouteError /> },
 	{ path: '/media/jellyfin', element: <Navigate to='/jellyfin' replace /> },

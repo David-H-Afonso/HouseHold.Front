@@ -52,14 +52,11 @@
 	.seerr-mapping-card { padding: 12px; }
 }
 
-@media (max-width: 820px) {
-	.settings-shell__body { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-	.settings-shell__content { width: 100%; }
-	.settings-nav { flex-direction: row; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
-	.settings-nav a { flex: 0 0 auto; }
-}
-
 @media (prefers-reduced-motion: reduce) {
 	.seerr-admin-config,
 	.seerr-mappings-section { scroll-behavior: auto; }
 }
+.provider-settings-nav { display: flex; flex-wrap: wrap; gap: 5px; }
+.provider-settings-nav a { display: inline-flex; min-height: 44px; align-items: center; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text-muted); padding: 6px 12px; text-decoration: none; font-weight: 610; }
+.provider-settings-nav a:hover { background: var(--color-control-hover); color: var(--color-text); }
+.provider-settings-nav a[aria-current='page'] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); }

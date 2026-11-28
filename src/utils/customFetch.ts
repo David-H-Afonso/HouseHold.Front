@@ -8,6 +8,7 @@ type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 type SafeErrorPayload = {
 	code?: unknown
+	detail?: unknown
 	reconcilable?: unknown
 }
 
@@ -25,13 +26,15 @@ const safeMessageForStatus = (status: number) => {
 export class ApiError extends Error {
 	readonly status: number
 	readonly code?: string
+	readonly detail?: string
 	readonly reconcilable: boolean
 
-	constructor({ status, code, reconcilable = false, message }: { status: number; code?: string; reconcilable?: boolean; message?: string }) {
+	constructor({ status, code, detail, reconcilable = false, message }: { status: number; code?: string; detail?: string; reconcilable?: boolean; message?: string }) {
 		super(message ?? safeMessageForStatus(status))
 		this.name = 'ApiError'
 		this.status = status
 		this.code = code
+		this.detail = detail
 		this.reconcilable = reconcilable
 	}
 }
@@ -78,33 +81,38 @@ export const handleUnauthorizedAccess = () => {
 // ── Refresh token lock ───────────────────────────────────────────────────
 // One concurrent refresh at most
 
-let refreshPromise: Promise<boolean> | null = null
+type RefreshOutcome = 'refreshed' | 'expired' | 'unavailable' | 'superseded'
+let activeRefresh: { token: string; promise: Promise<RefreshOutcome> } | null = null
 
-const tryRefreshToken = async (): Promise<boolean> => {
-	if (refreshPromise) return refreshPromise
+const tryRefreshToken = async (): Promise<RefreshOutcome> => {
+	const { refreshToken } = store.getState().auth
+	if (!refreshToken) return 'expired'
+	if (activeRefresh?.token === refreshToken) return activeRefresh.promise
 
-	refreshPromise = (async () => {
-		const { refreshToken } = store.getState().auth
-		if (!refreshToken) return false
+	const promise = (async (): Promise<RefreshOutcome> => {
 		try {
 			const url = `${environment.baseUrl}${environment.apiRoutes.auth.refresh}`
 			const res = await fetch(url, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ refreshToken }),
+				signal: AbortSignal.timeout(10_000),
 			})
-			if (!res.ok) return false
+			if (store.getState().auth.refreshToken !== refreshToken) return 'superseded'
+			if (!res.ok) return [400, 401, 403].includes(res.status) ? 'expired' : 'unavailable'
 			const data = await res.json()
+			if (store.getState().auth.refreshToken !== refreshToken) return 'superseded'
+			if (typeof data?.accessToken !== 'string' || typeof data?.refreshToken !== 'string') return 'unavailable'
 			store.dispatch(setTokens({ accessToken: data.accessToken, refreshToken: data.refreshToken }))
-			return true
+			return 'refreshed'
 		} catch {
-			return false
+			return 'unavailable'
 		} finally {
-			refreshPromise = null
+			if (activeRefresh?.token === refreshToken) activeRefresh = null
 		}
 	})()
-
-	return refreshPromise
+	activeRefresh = { token: refreshToken, promise }
+	return promise
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -122,7 +130,7 @@ const buildQueryString = (params?: QueryParams): string => {
 const parseResponse = async (res: Response): Promise<any> => {
 	if (res.status === 204 || res.headers.get('content-length') === '0') return undefined
 	const ct = res.headers.get('content-type') ?? ''
-	if (ct.includes('application/json')) {
+	if (ct.includes('application/json') || ct.includes('+json')) {
 		try { return await res.json() }
 		catch { return undefined }
 	}
@@ -138,6 +146,7 @@ type CustomFetchOptions = {
 	body?: any
 	params?: QueryParams
 	signal?: AbortSignal
+	timeoutMs?: number
 	baseURL?: string
 	onResponse?: (response: Response) => void
 	/** Internal: skip the one-retry-after-refresh to avoid infinite loops */
@@ -154,21 +163,26 @@ export const customFetch = async <T = any>(
 		body,
 		params,
 		signal: callerSignal,
+		timeoutMs = environment.api.timeout,
 		baseURL = environment.baseUrl,
 		onResponse,
 		_skipRefresh = false,
 	} = options
 
-	const url = baseURL + endpoint + buildQueryString(params)
+	const base = baseURL.replace(/\/+$/, '')
+	const versionedPrefix = endpoint.startsWith('/v1/') && !base.endsWith('/api') ? '/api' : ''
+	const url = base + versionedPrefix + endpoint + buildQueryString(params)
 
 	const controller = new AbortController()
 	pendingRequests.add(controller)
+	const cancelFromCaller = () => controller.abort(callerSignal?.reason)
 	if (callerSignal) {
-		if (callerSignal.aborted) controller.abort(callerSignal.reason)
-		else callerSignal.addEventListener('abort', () => controller.abort(callerSignal.reason))
+		if (callerSignal.aborted) cancelFromCaller()
+		else callerSignal.addEventListener('abort', cancelFromCaller, { once: true })
 	}
+	const timeout = window.setTimeout(() => controller.abort(new DOMException('Request timed out', 'TimeoutError')), timeoutMs)
 
-	const accessToken = store.getState().auth.accessToken
+	const { accessToken, user } = store.getState().auth
 
 	const isJsonBody =
 		body !== undefined &&
@@ -199,6 +213,7 @@ export const customFetch = async <T = any>(
 		if (!res.ok) {
 			const payload = data && typeof data === 'object' && !(data instanceof Blob) ? data as SafeErrorPayload : undefined
 			const code = typeof payload?.code === 'string' ? payload.code : undefined
+			const detail = typeof payload?.detail === 'string' ? payload.detail.slice(0, 1000) : undefined
 			const reconcilable = payload?.reconcilable === true
 
 			if (res.status === 403 && code === 'password_change_required') {
@@ -208,24 +223,28 @@ export const customFetch = async <T = any>(
 			}
 
 			if (res.status === 401 && !_skipRefresh && !store.getState().auth.requiresPasswordChange) {
-				const refreshed = await tryRefreshToken()
-				if (refreshed) {
-					pendingRequests.delete(controller)
+				const sameUser = () => user?.userId === store.getState().auth.user?.userId
+				const outcome = !sameUser() ? 'superseded' : accessToken && store.getState().auth.accessToken !== accessToken ? 'refreshed' : await tryRefreshToken()
+				if (outcome === 'refreshed' && sameUser() && !controller.signal.aborted)
 					return customFetch<T>(endpoint, { ...options, _skipRefresh: true })
-				} else {
+				if (outcome === 'expired' && sameUser()) {
 					handleUnauthorizedAccess()
 					throw new ApiError({ status: 401, code: 'session_expired', message: 'Session expired. Sign in again.' })
 				}
+				throw new ApiError({ status: 503, code: 'session_refresh_unavailable', message: 'Household could not renew the session. Try again when the server is available.' })
 			}
 
-			throw new ApiError({ status: res.status, code, reconcilable })
+			throw new ApiError({ status: res.status, code, detail, reconcilable })
 		}
 
 		return data as T
 	} catch (err) {
+		if (err instanceof Error && err.name === 'TimeoutError') throw new ApiError({ status: 0, code: 'request_timeout', reconcilable: method !== 'GET', message: 'The request timed out.' })
 		if (err instanceof Error && err.name === 'AbortError') throw new ApiError({ status: 0, code: 'request_cancelled', message: 'Request cancelled.' })
 		throw err
 	} finally {
+		window.clearTimeout(timeout)
+		callerSignal?.removeEventListener('abort', cancelFromCaller)
 		pendingRequests.delete(controller)
 	}
 }

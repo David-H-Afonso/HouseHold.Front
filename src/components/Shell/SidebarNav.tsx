@@ -1,27 +1,12 @@
 import { forwardRef, useEffect, useState } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
-import { useAppDispatch, useAppSelector } from '@/store/hooks'
-import { selectCurrentUser, selectIsAdmin, selectRefreshToken } from '@/store/features/auth/selector'
-import { logout } from '@/store/features/auth/authSlice'
-import { authService } from '@/services'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useAppSelector } from '@/store/hooks'
+import { selectCurrentUser, selectIsAdmin } from '@/store/features/auth/selector'
 import { BrandMark, Icon } from '@/components/Shared'
 import { useUserPreferences } from '@/contexts/useUserPreferences'
+import { workspaceGroups } from './workspaceNavigation'
+import { useSignOut } from './useSignOut'
 
-const primaryLinks: Array<{ to: string; label: string; icon: string; end?: boolean }> = [
-	{ to: '/dashboard', label: 'Home', icon: 'home' },
-	{ to: '/today', label: 'Today', icon: 'today' },
-	{ to: '/calendar', label: 'Calendar', icon: 'calendar' },
-	{ to: '/apps', label: 'Apps', icon: 'apps' },
-	{ to: '/games', label: 'Games', icon: 'games' },
-	{ to: '/media', label: 'Jellywatch', icon: 'media', end: true },
-	{ to: '/media/requests', label: 'Requests', icon: 'requests' },
-	{ to: '/jellyfin', label: 'Jellyfin', icon: 'jellyfin' },
-	{ to: '/pokemon', label: 'Pokémon', icon: 'pokemon' },
-	{ to: '/warcraft', label: 'Warcraft', icon: 'warcraft' },
-	{ to: '/workflows', label: 'Workflows', icon: 'workflows' },
-]
-
-const plannedItems = ['Downloads', 'Network']
 const SHOPPATION_URL = 'https://shoppation.com/?bungie=connected'
 const SHOPPATION_TIME_ZONE = 'Europe/Madrid'
 
@@ -47,63 +32,54 @@ const formatCountdown = (totalSeconds: number) => {
 	return `${hours}h ${minutes}m ${seconds}s`
 }
 
-export const SidebarNav = forwardRef<HTMLElement, { open: boolean; onClose: () => void }>(({ open, onClose }, ref) => {
+export const ShoppationLink = ({ className }: { className?: string }) => {
+	const [countdown, setCountdown] = useState(secondsUntilShoppationReset)
+	useEffect(() => {
+		const interval = window.setInterval(() => setCountdown(secondsUntilShoppationReset()), 1000)
+		return () => window.clearInterval(interval)
+	}, [])
+	return <a className={className} href={SHOPPATION_URL} target='_blank' rel='noopener noreferrer'>
+		<Icon name='apps' /><span className='sidebar-nav__external-copy'><span>Shoppation</span><small>Reset in {formatCountdown(countdown)}</small></span><Icon name='external' />
+	</a>
+}
+
+export const SidebarNav = forwardRef<HTMLElement, { open: boolean; compact: boolean; onClose: () => void }>(({ open, compact, onClose }, ref) => {
 	const user = useAppSelector(selectCurrentUser)
 	const isAdmin = useAppSelector(selectIsAdmin)
-	const refreshToken = useAppSelector(selectRefreshToken)
-	const dispatch = useAppDispatch()
-	const navigate = useNavigate()
+	const signOut = useSignOut()
+	const location = useLocation()
 	const { preferences } = useUserPreferences()
-	const [shoppationCountdown, setShoppationCountdown] = useState(secondsUntilShoppationReset)
-
-	useEffect(() => {
-		if (!preferences.showShoppation) return
-		const update = () => setShoppationCountdown(secondsUntilShoppationReset())
-		const interval = window.setInterval(update, 1000)
-		return () => window.clearInterval(interval)
-	}, [preferences.showShoppation])
-
-	const signOut = async () => {
-		if (refreshToken) await authService.logout(refreshToken)
-		dispatch(logout())
-		navigate('/login', { replace: true })
-	}
+	const accountName = user?.userName ?? user?.email ?? 'Account'
+	const inSettings = location.pathname.startsWith('/settings/')
 
 	return (
-		<aside ref={ref} id='primary-navigation' className={`sidebar-nav${open ? ' is-open' : ''}`} aria-label='Application navigation' aria-modal={open ? 'true' : undefined} role={open ? 'dialog' : undefined} tabIndex={open ? -1 : undefined}>
+		<aside ref={ref} id='primary-navigation' className={`sidebar-nav${open ? ' is-open' : ''}`} aria-label='Application navigation' aria-modal={open ? 'true' : undefined} role={open ? 'dialog' : undefined} tabIndex={open ? -1 : undefined} inert={compact && !open}>
 			<div className='sidebar-nav__brand'>
-				<BrandMark provider='household' />
-				<div><span className='sidebar-nav__title'>Household</span><span className='sidebar-nav__subtitle'>Home operations</span></div>
+				<Link to='/dashboard' className='sidebar-nav__wordmark' onClick={open ? onClose : undefined}>
+					<BrandMark provider='household' /><span className='sidebar-nav__title'>Household</span>
+				</Link>
 				<button type='button' className='sidebar-nav__close' onClick={onClose} aria-label='Close navigation'><Icon name='close' /></button>
 			</div>
 
 			<nav className='sidebar-nav__section' aria-label='Main navigation'>
-				{primaryLinks.map((link) => (
-					<NavLink key={link.to} to={link.to} end={link.end} className='sidebar-nav__link'>
+				{workspaceGroups.map(group => <section key={group.label} className='sidebar-nav__group' aria-label={group.label}>
+					<h2>{group.label}</h2>
+					{group.links.filter(link => link.to !== '/settings').map(link => <NavLink key={link.to} to={link.to} end={link.end} className='sidebar-nav__link' onClick={open ? onClose : undefined}>
 						<Icon name={link.icon} /><span>{link.label}</span>
-					</NavLink>
-				))}
-				{preferences.showShoppation && <a className='sidebar-nav__link sidebar-nav__external-link' href={SHOPPATION_URL} target='_blank' rel='noopener noreferrer'>
-					<Icon name='apps' /><span className='sidebar-nav__external-copy'><span>Shoppation</span><small aria-live='polite'>Reset in {formatCountdown(shoppationCountdown)}</small></span><Icon name='external' />
-				</a>}
+					</NavLink>)}
+					{group.label === 'Services' && <>
+						<Link to='/settings/integrations' className={`sidebar-nav__link${inSettings ? ' active' : ''}`} aria-current={inSettings ? 'location' : undefined} onClick={open ? onClose : undefined}><Icon name='settings' /><span>Settings</span></Link>
+						{import.meta.env.DEV && isAdmin && <NavLink to='/playground' className='sidebar-nav__link' onClick={open ? onClose : undefined}><Icon name='terminal' /><span>API playground</span></NavLink>}
+					</>}
+				</section>)}
+				{open && preferences.showShoppation && <ShoppationLink className='sidebar-nav__link sidebar-nav__external-link' />}
 			</nav>
-
-			<nav className='sidebar-nav__section sidebar-nav__section--settings' aria-label='Settings navigation'>
-				<NavLink to='/settings/integrations' className='sidebar-nav__link'><Icon name='settings' /><span>Settings</span></NavLink>
-				{import.meta.env.DEV && isAdmin && <NavLink to='/playground' className='sidebar-nav__link'><Icon name='workflows' /><span>API playground</span></NavLink>}
-			</nav>
-
-			<section className='sidebar-nav__planned' aria-labelledby='planned-navigation-title'>
-				<h2 id='planned-navigation-title'>Planned</h2>
-				{plannedItems.map((item) => (
-					<span key={item} className='sidebar-nav__planned-item' aria-disabled='true'>
-						<span>{item}</span><small>Soon</small>
-					</span>
-				))}
-			</section>
 
 			<div className='sidebar-nav__user'>
-				<div><span>{user?.userName ?? user?.email ?? 'User'}</span>{isAdmin && <span className='sidebar-nav__role'>Admin</span>}</div>
+				<Link to='/settings/profile' className='sidebar-nav__account' onClick={open ? onClose : undefined}>
+					<span className='sidebar-nav__avatar' aria-hidden='true'>{accountName.slice(0, 1).toUpperCase()}</span>
+					<span className='sidebar-nav__identity'><strong>{accountName}</strong><small className='sidebar-nav__role'>{isAdmin ? 'Administrator' : 'Account'}</small></span>
+				</Link>
 				<button type='button' onClick={signOut} aria-label='Sign out'><Icon name='logout' /></button>
 			</div>
 		</aside>

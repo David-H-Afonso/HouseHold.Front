@@ -1,0 +1,44 @@
+.tracking-module .backup-restore {
+  max-width: 960px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.backup-restore__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin: 0; border-bottom: 1px solid var(--color-border-subtle); padding: 14px 18px; list-style: none; }
+.backup-restore__steps li { display: flex; align-items: center; gap: 7px; color: var(--color-text-muted); font-size: .9rem; }
+.backup-restore__steps span { display: grid; width: 25px; aspect-ratio: 1; place-items: center; border: 1px solid var(--color-border); border-radius: 50%; font-family: var(--font-data); font-size: .78rem; }
+.backup-restore__steps li[aria-current] { color: var(--color-text); font-weight: 650; }
+.backup-restore__steps li[aria-current] span { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); }
+.backup-restore__body { display: grid; gap: 14px; padding: 18px; }
+.backup-restore__source { display: grid; grid-template-columns: 28px minmax(0, 1fr) max-content; align-items: center; gap: 12px; }
+.backup-restore__choose { position: relative; }
+.backup-restore__choose input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.backup-restore__choose:has(:focus-visible) { outline: var(--focus-ring); outline-offset: 3px; }
+.backup-restore__choose:has(:disabled) { opacity: .6; }
+.backup-restore__source > svg, .backup-restore__result h3 > svg { color: var(--color-accent); }
+.backup-restore__body h3 { margin: 0 0 3px; font-size: 1.07rem; }
+.backup-restore__body p { margin: 0; color: var(--color-text-muted); }
+.backup-restore__filename { overflow-wrap: anywhere; }
+.backup-restore__note { font-size: .85rem; }
+.backup-restore__help summary { display: flex; align-items: center; min-height: 44px; color: var(--color-accent); font-weight: 610; cursor: pointer; }
+.backup-restore__help p { overflow-wrap: anywhere; }
+.backup-restore__preview, .backup-restore__result { display: grid; gap: 12px; border-top: 1px solid var(--color-border-subtle); padding-top: 16px; }
+.backup-restore__preview h3, .backup-restore__result h3 { scroll-margin-block: 84px; }
+.backup-restore__result h3, .backup-restore__progress { display: flex; align-items: center; gap: 8px; }
+.backup-restore__account { display: grid; max-width: 360px; gap: 5px; font-weight: 600; }
+.backup-restore__counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 1px; overflow: hidden; margin: 0; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); background: var(--color-border-subtle); }
+.backup-restore__counts div { display: grid; gap: 3px; background: var(--color-bg); padding: 11px; }
+.backup-restore__counts dt { color: var(--color-text-muted); font-size: .82rem; }
+.backup-restore__counts dd { margin: 0; color: var(--color-text); font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; }
+.backup-restore__result > a { justify-self: start; }
+.backup-restore__conflicts { display: grid; min-width: 0; gap: 6px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); background: var(--color-warning-bg); color: var(--color-warning-text); padding: 12px; }
+.backup-restore__conflicts p { color: inherit; }
+.backup-restore__conflicts ul { max-height: 15rem; overflow: auto; margin: 0; border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); padding: 0 10px; list-style: none; }
+.backup-restore__conflicts li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; padding: 7px 0; overflow-wrap: anywhere; }
+.backup-restore__conflicts li + li { border-top: 1px solid var(--color-border-subtle); }
+.backup-restore__conflicts li > span { color: var(--color-text-muted); }
+@media (max-width: 550px) {
+  .backup-restore__steps li { flex-direction: column; align-items: flex-start; font-size: .85rem; }
+  .backup-restore__source { grid-template-columns: 26px minmax(0, 1fr); }
+  .backup-restore__choose { grid-column: 1 / -1; }
+}

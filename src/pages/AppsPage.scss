@@ -1,0 +1,8 @@
+.apps-health { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); background: var(--color-border-subtle); }
+.apps-health > :first-child { border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
+.apps-health > :last-child { border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
+.apps-health > * { position: relative; display: flex; min-width: 0; flex-direction: column-reverse; gap: 2px; border: 0; background: var(--color-surface); color: var(--color-text-muted); padding: 11px clamp(8px, 2vw, 22px); text-align: start; font-size: .86rem; }
+.apps-health button:hover, .apps-health button[aria-pressed='true'] { background: var(--color-accent-soft); color: var(--color-accent); }
+.apps-health strong { color: var(--color-text); font-family: var(--font-display); font-size: clamp(1.25rem, 3.2vw, 1.95rem); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.apps-health svg { position: absolute; inset: .82rem .8rem auto auto; width: 15px; height: 15px; color: var(--color-accent); }
+.apps-toolbar__top { flex-wrap: wrap; }

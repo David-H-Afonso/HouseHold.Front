@@ -26,6 +26,14 @@ export const Icon = ({ name, ...props }: SVGProps<SVGSVGElement> & { name: strin
 		refresh: <><path d='M20 7v5h-5' /><path d='M19 12a7 7 0 1 1-2-5' /></>,
 		download: <><path d='M12 3v12m-4-4 4 4 4-4' /><path d='M5 19h14' /></>,
 		star: <path d='m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z' />,
+		search: <><circle cx='10.8' cy='10.8' r='5.8' /><path d='m15.4 15.4 4.1 4.1' /></>,
+		account: <><circle cx='12' cy='8' r='3.2' /><path d='M5 19v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1' /></>,
+		tracking: <><path d='M5 18V5h14v14H5Z' /><path d='m7.5 14 3-3 2 2 3.5-4' /></>,
+		terminal: <><rect x='3.5' y='5' width='17' height='14' rx='2' /><path d='m7.5 9 3 3-3 3m5.5 0h3.5' /></>,
+		alert: <><circle cx='12' cy='12' r='8.5' /><path d='M12 8.5v4.2m0 3h.01' /></>,
+		inbox: <><path d='M4 13 7 6h10l3 7v5H4v-5Z' /><path d='M4 13h5l1 2h4l1-2h5' /></>,
+		eye: <><path d='M3 12c2.4-3.8 5.4-5.7 9-5.7s6.6 1.9 9 5.7c-2.4 3.8-5.4 5.7-9 5.7S5.4 15.8 3 12Z' /><circle cx='12' cy='12' r='2.2' /></>,
+		eyeOff: <><path d='M4 4 20 20M9 6.7a9.9 9.9 0 0 1 3-.4c3.6 0 6.6 1.9 9 5.7a14.8 14.8 0 0 1-3.4 3.8M6.5 8.3A15 15 0 0 0 3 12c2.4 3.8 5.4 5.7 9 5.7 1.1 0 2.2-.2 3.2-.6' /></>,
 	}
 	return <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true' {...props}>{paths[name]}</svg>
 }

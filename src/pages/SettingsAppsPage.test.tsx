@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createDefaultPreferences } from '@/models/api/Preferences'
 import { SettingsAppsPage } from './SettingsAppsPage'
@@ -68,7 +69,7 @@ describe('SettingsAppsPage Seerr administration', () => {
 
 	it('does not call or expose Seerr administration for ordinary Household users', () => {
 		mocks.useSelector.mockReturnValue(false)
-		render(<SettingsAppsPage />)
+		render(<MemoryRouter><SettingsAppsPage /></MemoryRouter>)
 
 		expect(screen.queryByRole('heading', { name: 'Seerr server' })).not.toBeInTheDocument()
 		expect(mocks.seerrConfig).not.toHaveBeenCalled()
@@ -81,7 +82,7 @@ describe('SettingsAppsPage Seerr administration', () => {
 		mocks.mappings
 			.mockResolvedValueOnce([mapping])
 			.mockResolvedValueOnce([{ ...mapping, activeSource: 'override', seerrUserIdOverride: 19 }])
-		render(<SettingsAppsPage />)
+		render(<MemoryRouter><SettingsAppsPage /></MemoryRouter>)
 
 		const seerrHeading = await screen.findByRole('heading', { name: 'Seerr server' })
 		expect(seerrHeading).toBeInTheDocument()

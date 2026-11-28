@@ -31,6 +31,13 @@ export const AppLauncherCard = ({ app, isAdmin, onToggleFavorite }: AppLauncherC
 	const canUpdate = isAdmin && app.canUpdate
 	const canViewOperations = isAdmin && (app.canUpdate || app.canRollback)
 	const isHousehold = app.id.toLowerCase().includes('household') || app.name.toLowerCase() === 'household'
+	const technicalDetails = [
+		{ label: 'Frontend', value: app.frontStatus !== 'not_configured' ? app.frontStatus.replaceAll('_', ' ') : null },
+		{ label: 'API', value: app.apiStatus !== 'not_configured' ? app.apiStatus.replaceAll('_', ' ') : null },
+		{ label: 'Container', value: app.containerStatus.toLowerCase() !== 'unknown' ? app.containerStatus : null },
+		{ label: 'Image', value: app.image },
+		{ label: 'Started', value: app.lastUpdated ? dateTime(app.lastUpdated) : null },
+	].filter(entry => entry.value)
 	const [operations, setOperations] = useState<AppOperation[]>([])
 	const [historyOpen, setHistoryOpen] = useState(false)
 	const [dialogAction, setDialogAction] = useState<AppAction | null>(null)
@@ -68,7 +75,7 @@ export const AppLauncherCard = ({ app, isAdmin, onToggleFavorite }: AppLauncherC
 			}).catch(() => { /* The accepted state remains useful while history catches up. */ })
 		} catch (error) {
 			setActionError(isApiError(error) && error.code === 'casaos_reconnect_required'
-				? 'CasaOS rejected the saved token. Reconnect CasaOS in Settings → Apps, then try again.'
+				? 'CasaOS rejected the saved token. Open Settings → Apps & providers → CasaOS to replace it.'
 				: isApiError(error) && error.status === 429
 					? 'CasaOS actions are temporarily rate-limited. Wait a few minutes before trying again.'
 					: 'The operation could not be queued. Check the app state and try again.')
@@ -95,9 +102,10 @@ export const AppLauncherCard = ({ app, isAdmin, onToggleFavorite }: AppLauncherC
 					type='button'
 					className={app.favorite ? 'app-favorite app-favorite--active' : 'app-favorite'}
 					onClick={() => onToggleFavorite(app)}
+					aria-pressed={app.favorite}
 					aria-label={app.favorite ? `Remove ${app.name} from favorites` : `Add ${app.name} to favorites`}
 				>
-					{app.favorite ? 'Saved' : 'Save'}
+					<Icon name='star' />
 				</button>
 			</header>
 
@@ -106,14 +114,13 @@ export const AppLauncherCard = ({ app, isAdmin, onToggleFavorite }: AppLauncherC
 			<div className='app-launcher-card__meta'>
 				{app.monitoringEnabled ? <>
 					<IntegrationStatusBadge status={app.healthStatus} />
-					{app.frontStatus !== 'not_configured' && <span>Front: {app.frontStatus.replaceAll('_', ' ')}</span>}
-					{app.apiStatus !== 'not_configured' && <span>API: {app.apiStatus.replaceAll('_', ' ')}</span>}
-					{app.userConnectionStatus !== 'not_applicable' && <span>Account: {app.userConnectionStatus.replaceAll('_', ' ')}</span>}
-					{app.containerStatus.toLowerCase() !== 'unknown' && <span>Container: {app.containerStatus}</span>}
-					{app.image && <span>Image: {app.image}</span>}
-					{app.lastUpdated && <span>Started: {dateTime(app.lastUpdated)}</span>}
-				</> : <span>Link only · monitoring disabled</span>}
+					{app.userConnectionStatus !== 'not_applicable' && <span>Account: {app.userConnectionStatus.toLowerCase() === 'disconnected' ? 'not linked' : app.userConnectionStatus.toLowerCase().replaceAll('_', ' ')}</span>}
+				</> : <span className='app-launcher-card__shortcut'><Icon name='external' />Shortcut</span>}
 			</div>
+			{app.monitoringEnabled && technicalDetails.length > 0 && <details className='app-launcher-card__technical'>
+				<summary>Service details</summary>
+				<dl>{technicalDetails.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+			</details>}
 
 			<div className='app-launcher-card__actions'>
 				{canUpdate && (

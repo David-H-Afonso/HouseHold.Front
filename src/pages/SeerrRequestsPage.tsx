@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ConfirmActionDialog, DetailDrawer, ModuleHeader, ModuleState } from '@/components/Shared'
+import { ConfirmActionDialog, DetailDrawer, Icon, ModuleHeader, ModuleState } from '@/components/Shared'
 import { SeerrDetailContent, SeerrMediaCard, SeerrPagination, SeerrRequestHistory } from '@/components/Seerr'
 import type {
 	CreateSeerrRequestBody,
@@ -47,6 +47,7 @@ type PendingConfirmation = { request: SeerrRequest; action: 'decline' | 'delete'
 export const SeerrRequestsPage = () => {
 	const isAdmin = useAppSelector(selectIsAdmin)
 	const [searchParams, setSearchParams] = useSearchParams()
+	const showingHistory = searchParams.get('view') === 'history'
 	const urlQuery = normalizedQuery(searchParams.get('q'))
 	const [searchInput, setSearchInput] = useState(urlQuery)
 	const [submittedQuery, setSubmittedQuery] = useState(urlQuery)
@@ -64,6 +65,8 @@ export const SeerrRequestsPage = () => {
 	const [detailError, setDetailError] = useState<string | null>(null)
 	const [requestPending, setRequestPending] = useState(false)
 	const [requestError, setRequestError] = useState<string | null>(null)
+	const [requestReceipt, setRequestReceipt] = useState<SeerrRequest | null>(null)
+	const [requestUncertain, setRequestUncertain] = useState(false)
 	const [notice, setNotice] = useState<string | null>(null)
 	const [historyFilter, setHistoryFilter] = useState<SeerrRequestFilter>('all')
 	const [mineOnly, setMineOnly] = useState(true)
@@ -127,11 +130,11 @@ export const SeerrRequestsPage = () => {
 	}, [browsePage, discoverKind, session?.mapped, submittedQuery])
 
 	useEffect(() => {
-		if (!session?.mapped) return
+		if (!session?.mapped || showingHistory) return
 		const controller = new AbortController()
 		void loadBrowse(controller.signal)
 		return () => controller.abort()
-	}, [canonicalRevision, loadBrowse, session?.mapped])
+	}, [canonicalRevision, loadBrowse, session?.mapped, showingHistory])
 
 	const loadHistory = useCallback(async (signal?: AbortSignal) => {
 		if (!session?.mapped) return
@@ -150,11 +153,11 @@ export const SeerrRequestsPage = () => {
 	}, [historyFilter, historyPage, mineOnly, session?.canViewAllRequests, session?.mapped])
 
 	useEffect(() => {
-		if (!session?.mapped) return
+		if (!session?.mapped || !showingHistory) return
 		const controller = new AbortController()
 		void loadHistory(controller.signal)
 		return () => controller.abort()
-	}, [canonicalRevision, loadHistory, session?.mapped])
+	}, [canonicalRevision, loadHistory, session?.mapped, showingHistory])
 
 	const loadDetail = useCallback(async (media: SeerrMediaCardModel, signal?: AbortSignal) => {
 		if (!session?.mapped) return
@@ -174,12 +177,26 @@ export const SeerrRequestsPage = () => {
 	useEffect(() => {
 		if (!selectedMedia || !session?.mapped) return
 		const controller = new AbortController()
-		setDetail(null)
 		void loadDetail(selectedMedia, controller.signal)
 		return () => controller.abort()
 	}, [canonicalRevision, loadDetail, selectedMedia, session?.mapped])
 
 	const refreshCanonicalState = () => setCanonicalRevision((value) => value + 1)
+	const closeDetail = () => {
+		detailRequestId.current += 1
+		setSelectedMedia(null)
+		setDetail(null)
+		setRequestError(null)
+		setRequestReceipt(null)
+		setRequestUncertain(false)
+	}
+	const viewHistory = () => {
+		closeDetail()
+		setHistoryFilter('all')
+		setHistoryPage(1)
+		setMineOnly(true)
+		setSearchParams(current => { current.set('view', 'history'); return current })
+	}
 
 	const submitSearch = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault()
@@ -207,12 +224,15 @@ export const SeerrRequestsPage = () => {
 		setRequestError(null)
 		setNotice(null)
 		try {
-			await seerrService.createRequest(body)
+			const receipt = await seerrService.createRequest(body)
+			setRequestReceipt(receipt)
 			setNotice(`${detail?.title ?? 'Title'} was submitted to Seerr.`)
-		} catch (reason) {
-			setRequestError(errorMessage(reason, 'The request could not be submitted.'))
-		} finally {
 			refreshCanonicalState()
+		} catch (reason) {
+			const uncertain = !isApiError(reason) || reason.reconcilable || reason.status >= 500 || reason.code === 'seerr_duplicate_request'
+			setRequestUncertain(uncertain)
+			setRequestError(uncertain ? 'Seerr did not confirm a new request. Check the history before submitting this title again.' : errorMessage(reason, 'The request could not be submitted.'))
+		} finally {
 			setRequestPending(false)
 		}
 	}
@@ -266,22 +286,24 @@ export const SeerrRequestsPage = () => {
 	return <div className='seerr-page page-stack'>
 		<ModuleHeader
 			title='Requests'
-			description='Find movies and TV shows, submit requests, and follow their progress without leaving Household.'
-			actions={publicUrl && session?.mapped ? <a className='button-secondary seerr-page__external' href={publicUrl} target='_blank' rel='noopener noreferrer'>Open Seerr</a> : undefined}
+			description='Find movies and shows, and track your requests.'
+			actions={publicUrl && session?.mapped ? <a className='button-secondary seerr-page__external' href={publicUrl} target='_blank' rel='noopener noreferrer'>Open Seerr <Icon name='external' /></a> : undefined}
 		/>
-		{notice && <p className='notice-banner seerr-page__notice' role='status'>{notice}<button type='button' onClick={() => setNotice(null)} aria-label='Dismiss notification'>×</button></p>}
-		{sessionLoading && <ModuleState kind='loading' title='Connecting to Seerr'>Checking configuration, account mapping, permissions, and quotas.</ModuleState>}
-		{sessionError && !sessionLoading && <section className='seerr-gate is-error' role='alert'><span aria-hidden='true'>!</span><div><h2>Seerr is unavailable</h2><p>{sessionError}</p><button type='button' className='button-secondary' onClick={() => void loadSession()}>Try again</button></div></section>}
-		{session && !sessionLoading && !session.configured && <section className='seerr-gate'><span aria-hidden='true'>S</span><div><h2>Seerr is not configured</h2><p>{isAdmin ? 'Add the internal URL, public URL, and write-only API key in Apps & providers.' : 'Ask a Household administrator to configure the Seerr server.'}</p>{isAdmin && <Link className='button-primary' to='/settings/apps'>Configure Seerr</Link>}</div></section>}
-		{session?.configured && !session.mapped && !sessionLoading && <section className='seerr-gate'><span aria-hidden='true'>S</span><div><h2>Your Seerr account is not linked</h2><p>{isAdmin ? 'Approve a Jellyfin mapping or enter a Seerr user ID in Apps & providers.' : 'Ask a Household administrator to map your Household account to Seerr.'}</p>{isAdmin && <Link className='button-primary' to='/settings/apps'>Manage user mappings</Link>}</div></section>}
+		{notice && <p className='notice-banner seerr-page__notice' role='status'>{notice}<button type='button' onClick={() => setNotice(null)} aria-label='Dismiss notification'><Icon name='close' /></button></p>}
+		{sessionLoading && <ModuleState kind='loading' title='Connecting to Seerr'>Checking your account and request permissions.</ModuleState>}
+		{sessionError && !sessionLoading && <section className='seerr-gate is-error' role='alert'><span aria-hidden='true'><Icon name='alert' /></span><div><h2>Seerr is unavailable</h2><p>{sessionError}</p><button type='button' className='button-secondary' onClick={() => void loadSession()}>Try again</button></div></section>}
+		{session && !sessionLoading && !session.configured && <section className='seerr-gate'><span aria-hidden='true'><Icon name='requests' /></span><div><h2>Seerr is not configured</h2><p>{isAdmin ? 'Add the server URLs and API key in Apps & providers.' : 'Ask a Household administrator to configure the Seerr server.'}</p>{isAdmin && <Link className='button-primary' to='/settings/apps'>Configure Seerr</Link>}</div></section>}
+		{session?.configured && !session.mapped && !sessionLoading && <section className='seerr-gate'><span aria-hidden='true'><Icon name='account' /></span><div><h2>Your Seerr account is not linked</h2><p>{isAdmin ? 'Link a Jellyfin profile or enter a Seerr user ID in Apps & providers.' : 'Ask a Household administrator to connect your account to Seerr.'}</p>{isAdmin && <Link className='button-primary' to='/settings/apps'>Manage user mappings</Link>}</div></section>}
 
 		{session?.mapped && !sessionLoading && <>
-			<div className='seerr-session-strip' role='status'><span><i aria-hidden='true' />Connected as <strong>{session.displayName ?? `Seerr user ${session.seerrUserId}`}</strong></span><span>Mapping: {session.mappingSource ?? 'linked account'}</span></div>
-			<section className='seerr-browse' aria-labelledby='seerr-browse-title' aria-busy={browseLoading}>
+			<div className='seerr-session-strip'><nav aria-label='Requests sections'>
+				<Link to={urlQuery ? `?${new URLSearchParams({ q: urlQuery })}` : '/media/requests'} aria-current={!showingHistory ? 'page' : undefined}>Find titles</Link>
+				<Link to={`?${new URLSearchParams(urlQuery ? { view: 'history', q: urlQuery } : { view: 'history' })}`} aria-current={showingHistory ? 'page' : undefined}>Request history</Link>
+			</nav><span><i aria-hidden='true' />{session.displayName ?? `Seerr user ${session.seerrUserId}`}</span></div>
+			{!showingHistory && <section className='seerr-browse' aria-labelledby='seerr-browse-title' aria-busy={browseLoading}>
 				<form className='seerr-search' role='search' aria-label='Search Seerr media' onSubmit={submitSearch}>
 					<label htmlFor='seerr-search-query'>Search movies and TV</label>
-					<div><input id='seerr-search-query' name='query' type='search' value={searchInput} maxLength={256} autoComplete='off' placeholder='Title, series, or keyword…' onChange={(event) => setSearchInput(event.target.value)} /><button className='button-primary' type='submit' disabled={!searchInput.trim()}>Search</button></div>
-					<small>Searches are limited to 256 characters.</small>
+					<div><span className='seerr-search__input'><Icon name='search' /><input id='seerr-search-query' name='query' type='search' value={searchInput} maxLength={256} autoComplete='off' placeholder='Movie or series title' onChange={(event) => setSearchInput(event.target.value)} /></span><button className='button-primary' type='submit' disabled={!searchInput.trim()}>Search</button></div>
 				</form>
 				<nav className='seerr-discover-nav' aria-label='Discover categories'>{discoverOptions.map((option) => <button key={option.value} type='button' aria-pressed={!submittedQuery && discoverKind === option.value} onClick={() => selectDiscoverKind(option.value)}>{option.label}</button>)}</nav>
 				<header className='seerr-browse__header'><div><span>{submittedQuery ? 'Search results' : 'Discover'}</span><h2 id='seerr-browse-title'>{submittedQuery ? `Results for “${submittedQuery}”` : selectedDiscoverLabel}</h2></div>{browseData && <strong>{browseData.totalResults} titles</strong>}</header>
@@ -290,9 +312,9 @@ export const SeerrRequestsPage = () => {
 				{!browseLoading && !browseError && browseData?.results.length === 0 && <ModuleState kind='empty' title='No titles found'>{submittedQuery ? 'Try a different title or browse a discover category.' : 'Seerr did not return any titles in this category.'}</ModuleState>}
 				{browseData && browseData.results.length > 0 && <ul className='seerr-media-grid'>{browseData.results.map((media) => <SeerrMediaCard key={`${media.mediaType}-${media.tmdbId}`} media={media} onSelect={setSelectedMedia} />)}</ul>}
 				{browseData && <SeerrPagination page={browseData.page} totalPages={browseData.totalPages} label='Media result pages' onChange={(page) => { setBrowsePage(page); setBrowseData(null) }} />}
-			</section>
+			</section>}
 
-			<SeerrRequestHistory
+			{showingHistory && <SeerrRequestHistory
 				data={historyData}
 				loading={historyLoading}
 				error={historyError ?? historyMutationError}
@@ -307,13 +329,14 @@ export const SeerrRequestsPage = () => {
 				onRetry={() => { setHistoryMutationError(null); void loadHistory() }}
 				onModerate={(request, action) => void moderateRequest(request, action)}
 				onConfirm={(request, action) => { setConfirmationError(null); setConfirmation({ request, action }) }}
-			/>
+			/>}
 		</>}
 
-		<DetailDrawer open={selectedMedia !== null} title={selectedMedia?.title ?? 'Title details'} onClose={() => { detailRequestId.current += 1; setSelectedMedia(null); setDetail(null); setRequestError(null) }}>
-			{detailLoading && <ModuleState kind='loading' title='Loading title details'>Reading availability, seasons, and request status from Seerr.</ModuleState>}
+		<DetailDrawer open={selectedMedia !== null} title={selectedMedia?.title ?? 'Title details'} onClose={() => { if (!requestPending) closeDetail() }}>
+			{detailLoading && !detail && <ModuleState kind='loading' title='Loading title details'>Reading availability, seasons, and request status from Seerr.</ModuleState>}
 			{detailError && !detailLoading && selectedMedia && <div className='seerr-detail__error'><ModuleState kind='error' title='Details are unavailable'>{detailError}</ModuleState><button className='button-secondary' type='button' onClick={() => void loadDetail(selectedMedia)}>Try again</button></div>}
-			{detail && session?.mapped && !detailLoading && <SeerrDetailContent detail={detail} session={session} pending={requestPending} error={requestError} onRequest={(body) => void createRequest(body)} />}
+			{detail && session?.mapped && <SeerrDetailContent detail={detail} session={session} pending={requestPending || detailLoading} error={requestError}
+				confirmation={requestReceipt} needsHistory={requestUncertain} onViewHistory={viewHistory} onRequest={body => void createRequest(body)} />}
 		</DetailDrawer>
 
 		<ConfirmActionDialog

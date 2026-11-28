@@ -6,7 +6,7 @@ function getApiBaseUrl(): string {
 		return import.meta.env.VITE_API_BASE_URL as string
 	}
 	// Default: Household.Api dev server
-	return 'http://localhost:8080'
+	return 'http://localhost:5019'
 }
 
 export const environment = {

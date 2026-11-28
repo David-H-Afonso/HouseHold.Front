@@ -1,3 +1,5 @@
+import { Icon } from './Icons'
+
 interface SearchBarProps {
 	value: string
 	placeholder?: string
@@ -8,7 +10,8 @@ export const SearchBar = ({ value, placeholder = 'Search', onChange }: SearchBar
 	return (
 		<label className='search-bar'>
 			<span className='sr-only'>Search</span>
-			<input name='search' value={value} placeholder={placeholder.endsWith('…') ? placeholder : `${placeholder}…`} onChange={(event) => onChange(event.target.value)} autoComplete='off' />
+			<Icon name='search' className='search-bar__icon' />
+			<input name='search' type='search' value={value} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} autoComplete='off' />
 		</label>
 	)
 }

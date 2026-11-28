@@ -1,5 +1,7 @@
 import { useEffect, useId, useState, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { useModalFocus } from '@/hooks/useModalFocus'
+import { Icon } from './Icons'
 
 interface ConfirmActionDialogProps {
 	open: boolean
@@ -39,11 +41,14 @@ export const ConfirmActionDialog = ({
 
 	if (!open) return null
 
-	return (
+	return createPortal(
 		<div className='dialog-backdrop' role='presentation' onMouseDown={(event) => { if (event.target === event.currentTarget) cancel() }}>
 			<div ref={dialogRef as RefObject<HTMLDivElement>} className='confirm-dialog' role='dialog' aria-modal='true' aria-labelledby={titleId} aria-describedby={descriptionId} aria-busy={busy} tabIndex={-1}>
 				<form onSubmit={(event) => { event.preventDefault(); if (matches && !busy) onConfirm() }}>
-					<h2 id={titleId}>{title}</h2>
+					<div className='confirm-dialog__heading'>
+						<h2 id={titleId}>{title}</h2>
+						<button type='button' className='confirm-dialog__close' onClick={cancel} disabled={busy} aria-label='Close dialog'><Icon name='close' /></button>
+					</div>
 					<p id={descriptionId}>{description}</p>
 					{requiredPhrase && <label className='confirm-dialog__field' htmlFor={confirmationId}>
 						<span>Enter <code>{requiredPhrase}</code> to continue</span>
@@ -61,13 +66,14 @@ export const ConfirmActionDialog = ({
 					</label>}
 					{error && <p className='confirm-dialog__error' id={errorId} role='alert'>{error}</p>}
 					<div className='confirm-dialog__actions'>
-						<button type='button' onClick={cancel} disabled={busy}>Cancel</button>
+						<button type='button' className='button-secondary' onClick={cancel} disabled={busy}>Cancel</button>
 						<button type='submit' className='button-danger' disabled={!matches || busy}>
 							{busy ? 'Submitting…' : confirmLabel}
 						</button>
 					</div>
 				</form>
 			</div>
-		</div>
+		</div>,
+		document.body,
 	)
 }

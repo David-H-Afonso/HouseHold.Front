@@ -13,13 +13,9 @@ const links = [
 export const SettingsLayout = ({ children }: { children: ReactNode }) => {
 	const isAdmin = useAppSelector(selectIsAdmin)
 	return <div className='settings-shell'>
-		<header className='settings-shell__header'>
-			<span>Household settings</span>
-			<h1>Settings</h1>
-			<p>Personalize your hub and manage the services connected to your account.</p>
-		</header>
 		<div className='settings-shell__body'>
 			<nav className='settings-nav' aria-label='Settings sections'>
+				<span className='settings-nav__title' aria-hidden='true'>Settings</span>
 				{links.map((link) => <NavLink key={link.to} to={link.to}>{link.label}</NavLink>)}
 				{isAdmin && <NavLink to='/settings/users'>Users</NavLink>}
 			</nav>

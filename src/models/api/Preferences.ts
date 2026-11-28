@@ -8,6 +8,7 @@ export type DashboardWidgetId =
 	| 'warcraft'
 	| 'pokemon'
 	| 'workflows'
+	| 'tracking'
 
 export type DashboardWidgetSize = 'compact' | 'medium' | 'wide'
 export type PokemonSpriteSource = 'home' | 'artwork' | 'default' | 'showdown' | 'github'
@@ -35,6 +36,12 @@ export interface DashboardWidgetPreference {
 	size: DashboardWidgetSize
 }
 
+export const dashboardSections: Array<{ id: string; title: string; widgets: DashboardWidgetId[] }> = [
+	{ id: 'daily', title: 'Daily brief', widgets: ['today', 'tracking', 'calendar'] },
+	{ id: 'library', title: 'From your library', widgets: ['games', 'jellywatch', 'jellyfin', 'warcraft', 'pokemon'] },
+	{ id: 'services', title: 'Service monitor', widgets: ['app-status', 'workflows'] },
+]
+
 export interface UserPreferences {
 	schemaVersion: 1
 	widgets: DashboardWidgetPreference[]
@@ -61,7 +68,7 @@ export interface ServerUserPreferences {
 }
 
 export interface ServerDashboardLayoutItem {
-	type: 'apps' | 'games' | 'doit' | 'calendar' | 'jellywatch' | 'jellyfin' | 'warcraft' | 'pokemon' | 'github-actions'
+	type: 'apps' | 'games' | 'doit' | 'calendar' | 'jellywatch' | 'jellyfin' | 'warcraft' | 'pokemon' | 'github-actions' | 'tracking'
 	position: number
 	visible: boolean
 	size: 'small' | 'medium' | 'large'
@@ -81,21 +88,22 @@ export const dashboardWidgetCatalog: ReadonlyArray<{
 	allowedSizes: DashboardWidgetSize[]
 }> = [
   { id: 'app-status', name: 'Application status', description: 'Service health and account connection at a glance.', defaultSize: 'medium', allowedSizes: ['compact', 'medium', 'wide'] },
-  { id: 'games', name: 'Games', description: 'Games from your selected Games Database statuses.', defaultSize: 'medium', allowedSizes: ['compact', 'medium', 'wide'] },
+  { id: 'games', name: 'Games', description: 'Games from your selected Games Database statuses.', defaultSize: 'medium', allowedSizes: ['medium', 'wide'] },
 	{ id: 'today', name: 'Today', description: 'Relevant DoIt tasks and daily progress.', defaultSize: 'medium', allowedSizes: ['compact', 'medium', 'wide'] },
-  { id: 'calendar', name: 'Calendar', description: 'Upcoming DoIt events and reminders.', defaultSize: 'medium', allowedSizes: ['compact', 'medium', 'wide'] },
-  { id: 'jellywatch', name: 'Jellywatch', description: 'Episodes airing in the next seven days.', defaultSize: 'medium', allowedSizes: ['compact', 'medium', 'wide'] },
-  { id: 'jellyfin', name: 'Jellyfin', description: 'Continue Watching with Next Up as a fallback.', defaultSize: 'medium', allowedSizes: ['compact', 'medium', 'wide'] },
+  { id: 'calendar', name: 'Calendar', description: 'Upcoming DoIt events and reminders.', defaultSize: 'medium', allowedSizes: ['medium', 'wide'] },
+  { id: 'jellywatch', name: 'Jellywatch', description: 'Episodes airing in the next seven days.', defaultSize: 'medium', allowedSizes: ['medium', 'wide'] },
+  { id: 'jellyfin', name: 'Jellyfin', description: 'Continue Watching with Next Up as a fallback.', defaultSize: 'medium', allowedSizes: ['medium', 'wide'] },
 	{ id: 'warcraft', name: 'Warcraft', description: 'Weekly progress and the first pending actions.', defaultSize: 'medium', allowedSizes: ['compact', 'medium', 'wide'] },
-  { id: 'pokemon', name: 'Pokémon', description: 'Favorites, recent additions, or a selected tag.', defaultSize: 'medium', allowedSizes: ['compact', 'medium', 'wide'] },
+  { id: 'pokemon', name: 'Pokémon', description: 'Favorites, recent additions, or a selected tag.', defaultSize: 'medium', allowedSizes: ['medium', 'wide'] },
 	{ id: 'workflows', name: 'Workflows', description: 'Failed, running, and recently successful builds.', defaultSize: 'medium', allowedSizes: ['compact', 'medium', 'wide'] },
+	{ id: 'tracking', name: 'Seguimiento', description: 'Nuevos capítulos, versiones y precios objetivo.', defaultSize: 'medium', allowedSizes: ['compact', 'medium', 'wide'] },
 ]
 
 export const createDefaultPreferences = (): UserPreferences => ({
 	schemaVersion: 1,
 	widgets: dashboardWidgetCatalog.map((widget, order) => ({
 		id: widget.id,
-		visible: !['pokemon', 'workflows'].includes(widget.id),
+		visible: !['calendar', 'pokemon', 'workflows'].includes(widget.id),
 		order,
 		size: widget.defaultSize,
 	})),

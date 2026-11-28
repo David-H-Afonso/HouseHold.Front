@@ -10,16 +10,16 @@ import { customFetch } from '@/utils/customFetch'
 const { games } = environment.apiRoutes
 
 class GamesService {
-	list(params: { search?: string; statusId?: number; page?: number; pageSize?: number }): Promise<GamesModuleList> {
-		return customFetch<GamesModuleList>(games.base, { params })
+	list(params: { search?: string; statusId?: number; page?: number; pageSize?: number }, signal?: AbortSignal): Promise<GamesModuleList> {
+		return customFetch<GamesModuleList>(games.base, { params, signal })
 	}
 
 	get(id: number): Promise<GameModuleItem> {
 		return customFetch<GameModuleItem>(games.byId(id))
 	}
 
-	statuses(): Promise<GameStatusOption[]> {
-		return customFetch<GameStatusOption[]>(games.statuses)
+	statuses(signal?: AbortSignal): Promise<GameStatusOption[]> {
+		return customFetch<GameStatusOption[]>(games.statuses, { signal })
 	}
 
 	summary(): Promise<GamesSummary> {

@@ -1,23 +1,23 @@
-.jellyfin-page { --jf-bg: #090d19; --jf-panel: #12172a; --jf-line: #2a3047; display: grid; min-height: calc(100dvh - var(--shell-space-8) * 2); gap: 32px; background: linear-gradient(135deg, rgba(170, 80, 245, .08), transparent 32%), var(--jf-bg); color: #f8f7ff; padding: clamp(22px, 4vw, 48px); }
-.jellyfin-page__header { display: flex; align-items: start; justify-content: space-between; gap: 20px; }
-.jellyfin-page__header .external-provider-link,.jellyfin-section header span { color: #a7a2d7; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
-.jellyfin-page__header h1 { margin: 5px 0; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.05em; }
-.jellyfin-page__header time { color: #858da8; font-size: .75rem; }
+.jellyfin-page { container: jellyfin / inline-size; }
 .jellyfin-section { display: grid; min-width: 0; gap: 14px; }
-.jellyfin-section > header { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
-.jellyfin-section h2 { margin: 4px 0 0; font-size: 1.25rem; }
-.jellyfin-section header > strong { color: #a7a2d7; }
-.jellyfin-row { display: grid; grid-auto-columns: minmax(230px, 22vw); grid-auto-flow: column; gap: 14px; }
-.jellyfin-card { display: grid; min-width: 0; gap: 9px; color: inherit; text-decoration: none; }
-.jellyfin-card__art { position: relative; overflow: hidden; aspect-ratio: 16/9; border: 1px solid var(--jf-line); border-radius: 10px; background: var(--jf-panel); }
-.jellyfin-card__art img,.jellyfin-card__art .image-fallback-state { width: 100%; height: 100%; border-radius:0; object-fit: cover; color: #c7c4ea; }
-.jellyfin-card__art .image-fallback-state{background:linear-gradient(145deg,#22283d,#151a2b)}
-.jellyfin-card__art > span { position: absolute; inset: 50% auto auto 50%; display: grid; width: 42px; height: 42px; place-items: center; border-radius: 50%; background: rgba(9, 13, 25, .82); color: #fff; transform: translate(-50%, -50%); }
-.jellyfin-card__art svg { width: 19px; }
-.jellyfin-card__art i { position: absolute; inset: auto auto 0 0; height: 4px; background: #aa5cc3; }
-.jellyfin-card > div:last-child { display: grid; gap: 2px; }
-.jellyfin-card strong,.jellyfin-card span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.jellyfin-card > div > span,.jellyfin-card small { color: #929ab2; font-size: .74rem; }
-.jellyfin-page .module-state { border-color: var(--jf-line); background: var(--jf-panel); color: #fff; }
-.jellyfin-page .module-state p { color: #a4abc0; }
-@media(max-width:600px){.jellyfin-page{padding:20px 16px}.jellyfin-page__header{flex-direction:column}.jellyfin-row{grid-auto-columns:82vw}}
+.jellyfin-section > header { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--color-border-subtle); padding-bottom: 9px; }
+.jellyfin-section h2 { margin: 0; font-size: 1.19rem; letter-spacing: -.02em; }
+.jellyfin-section header > span { color: var(--color-text-muted); font-family: var(--font-data); font-size: .82rem; }
+.jellyfin-row { display: grid; grid-auto-columns: clamp(215px, 26vw, 325px); grid-auto-flow: column; gap: 14px; }
+.jellyfin-card { display: grid; min-width: 0; gap: 8px; border-radius: var(--radius-md); color: var(--color-text); padding-bottom: 4px; text-decoration: none; }
+.jellyfin-card__art { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); background: var(--color-bg-alt); }
+.jellyfin-card__art :is(img, .image-fallback-state) { width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
+.jellyfin-card__art > span { position: absolute; inset: auto 9px 10px auto; display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-raised); color: var(--color-accent); }
+.jellyfin-card__art svg { width: 20px; height: 20px; }
+.jellyfin-card__art i { position: absolute; inset: auto auto 0 0; height: 4px; background: var(--status-ready); }
+a.jellyfin-card:hover .jellyfin-card__art { border-color: var(--color-accent); }
+.jellyfin-card > div:last-child { display: grid; min-width: 0; gap: 2px; }
+.jellyfin-card strong, .jellyfin-card span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jellyfin-card > div > span, .jellyfin-card small { color: var(--color-text-muted); font-size: .84rem; }
+.jellyfin-card--featured { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); max-width: 920px; align-items: center; gap: clamp(12px, 2.4vw, 26px); border: 1px solid var(--color-border-subtle); background: var(--color-surface); padding: 12px; }
+.jellyfin-card--featured > div:last-child { padding: 8px; }
+.jellyfin-card--featured strong { font-family: var(--font-display); font-size: clamp(1.3rem, 3.2vw, 2.2rem); letter-spacing: -.04em; white-space: normal; }
+.jellyfin-card .jellyfin-card__resume { display: flex; min-height: 44px; align-items: center; gap: 7px; color: var(--color-accent); font-weight: 610; }
+.jellyfin-card__resume svg { width: 15px; height: 15px; }
+@container jellyfin (max-width: 560px) { .jellyfin-card--featured { grid-template-columns: minmax(0, 1fr); } }
+@container jellyfin (max-width: 560px) { .jellyfin-row { grid-auto-columns: min(82vw, 292px); } }
