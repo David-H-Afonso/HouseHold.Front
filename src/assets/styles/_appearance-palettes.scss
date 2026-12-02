@@ -1,0 +1,92 @@
+@use 'sass:map';
+
+// Color roles adapted from Games Database's Galería themes. Household keeps its
+// own type, layout and control shapes in every palette.
+$palettes: (
+	'gallery': (
+		scheme: dark, page: #19171d, surface: #242129, raised: #302b36, input: #211e26,
+		text: #f5f2f6, muted: #bdb4c5, accent: #d3b8f5, on-accent: #291738,
+		line: #423b49, subtle: #322c39, control: #8a7b94, success: #a6d8bd,
+	),
+	'steam': (
+		scheme: dark, page: #1a2531, surface: #1f2a36, raised: #26323f, input: #16212c,
+		text: #fafafa, muted: #a5acb6, accent: #7eacf7, on-accent: #0c192a,
+		line: #3a4958, subtle: #32404d, control: #77828c, success: #72d6aa,
+	),
+	'wolverine-classic': (
+		scheme: light, page: #f0c82d, surface: #f6dc63, raised: #ffe57f, input: #ffe88d,
+		text: #0d1732, muted: #3e3f31, accent: #1b4699, on-accent: #fff,
+		line: #c49a1e, subtle: #ddba42, control: #866d1f, success: #0d543e,
+	),
+	'wolverine-modern': (
+		scheme: light, page: #cf9d34, surface: #efc663, raised: #f6d27a, input: #f6d797,
+		text: #2b170d, muted: #462e20, accent: #4c251a, on-accent: #fff,
+		line: #94662a, subtle: #bc903e, control: #734e21, success: #234127,
+	),
+	'gta-vice-city': (
+		scheme: dark, page: #160f22, surface: #2a183b, raised: #3a2351, input: #20122d,
+		text: #ffe8f6, muted: #d7a1cb, accent: #ff6bc4, on-accent: #24132e,
+		line: #59446d, subtle: #49365d, control: #90749a, success: #75e2cd,
+	),
+	'gta-iv': (
+		scheme: dark, page: #141518, surface: #222429, raised: #30333a, input: #1b1d22,
+		text: #f0f1f3, muted: #aeb2bb, accent: #d6a247, on-accent: #251a0a,
+		line: #464950, subtle: #383b43, control: #7c808b, success: #74cd9f,
+	),
+	'gta-v': (
+		scheme: dark, page: #0d1312, surface: #16231f, raised: #21352f, input: #121b19,
+		text: #edf0e8, muted: #a6b3ac, accent: #58c47f, on-accent: #0b2117,
+		line: #3c5048, subtle: #31433d, control: #6a7c73, success: #74dcaa,
+	),
+	'gta-vi': (
+		scheme: dark, page: #15101f, surface: #2c1d39, raised: #432a54, input: #21142b,
+		text: #ffe9f4, muted: #d6a7c1, accent: #ff8f94, on-accent: #27141f,
+		line: #5a426c, subtle: #4e365f, control: #93759f, success: #77ded0,
+	),
+	'nintendo': (
+		scheme: light, page: #f6f7f9, surface: #fff, raised: #fff, input: #fff,
+		text: #1b1d21, muted: #50565e, accent: #ca0414, on-accent: #fff,
+		line: #d1d5dc, subtle: #e0e3e8, control: #84878e, success: #137145,
+	),
+	'playstation': (
+		scheme: dark, page: #0a1124, surface: #111d38, raised: #17244a, input: #0d1730,
+		text: #eef2fb, muted: #aab8d5, accent: #78b4f7, on-accent: #101c34,
+		line: #3c4c72, subtle: #34446a, control: #6e80a1, success: #71d5ae,
+	),
+	'xbox': (
+		scheme: dark, page: #0d130f, surface: #131c16, raised: #1a2a1f, input: #101911,
+		text: #eaf3ec, muted: #a5b4aa, accent: #85c984, on-accent: #102015,
+		line: #35473b, subtle: #2d3e32, control: #6a7e70, success: #82d89f,
+	),
+);
+
+@mixin apply($palette) {
+	--color-bg: #{map.get($palette, page)};
+	--color-surface: #{map.get($palette, surface)};
+	--color-surface-raised: #{map.get($palette, raised)};
+	--color-bg-alt: color-mix(in srgb, var(--color-bg) 56%, var(--color-surface-raised));
+	--color-control: #{map.get($palette, input)};
+	--color-control-hover: color-mix(in srgb, var(--color-text) 8%, var(--color-control));
+	--color-text: #{map.get($palette, text)};
+	--color-text-muted: #{map.get($palette, muted)};
+	--color-border: #{map.get($palette, line)};
+	--color-border-subtle: #{map.get($palette, subtle)};
+	--color-border-control: #{map.get($palette, control)};
+	--color-accent: #{map.get($palette, accent)};
+	--color-accent-foreground: #{map.get($palette, on-accent)};
+	--color-accent-hover: color-mix(in srgb, var(--color-accent) 94%, var(--color-accent-foreground));
+	--color-accent-soft: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+	--color-success: #{map.get($palette, success)};
+	--status-ready: var(--color-success);
+	--color-masthead: color-mix(in srgb, #121620 77%, var(--color-accent));
+	--color-masthead-glow: color-mix(in srgb, var(--color-masthead) 72%, var(--color-accent));
+	--color-masthead-border: color-mix(in srgb, var(--color-masthead) 70%, var(--color-accent));
+	@if map.get($palette, scheme) == light {
+		--color-danger: #74251f;
+		--color-danger-hover: #561913;
+		--color-warning-text: #5b3b13;
+		--status-degraded: #5b3b13;
+		--status-offline: #74251f;
+		--status-disabled: #4a3e34;
+	}
+}

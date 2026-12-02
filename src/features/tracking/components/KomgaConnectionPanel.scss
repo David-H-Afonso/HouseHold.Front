@@ -1,0 +1,25 @@
+.komga-connection-panel {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  padding: clamp(14px, 2.4vw, 21px);
+  scroll-margin-top: 128px;
+}
+.komga-connection-panel__heading, .komga-connection-panel__heading > div, .komga-connection-panel__server,
+.komga-connection-panel__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.komga-connection-panel__heading { justify-content: space-between; }
+.komga-connection-panel h2 { margin: 0; font-size: 1.15rem; }
+.komga-connection-panel__heading svg { color: var(--color-accent); }
+.komga-connection-panel__heading > span { border-radius: var(--radius-sm); background: var(--color-bg-alt); padding: 3px 8px; color: var(--color-text-muted); font-size: .85rem; }
+.komga-connection-panel__heading > .komga-connection-panel__saved { background: var(--color-success-bg); color: var(--color-success-text); }
+.komga-connection-panel p { margin: 0; color: var(--color-text-muted); }
+.komga-connection-panel :is(.notice-banner, .error-banner) { color: inherit; }
+.komga-connection-panel__server a { display: inline-flex; min-height: 44px; align-items: center; overflow-wrap: anywhere; }
+.komga-connection-panel__form, .komga-connection-panel__form label { display: grid; min-width: 0; gap: 8px; }
+.komga-connection-panel__form { justify-items: start; }
+.komga-connection-panel__form label { width: min(100%, 430px); color: var(--color-text); font-weight: 610; }
+.komga-connection-panel .button-primary { color: var(--color-accent-foreground); }
+.komga-connection-panel > button { justify-self: start; }

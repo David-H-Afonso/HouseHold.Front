@@ -21,8 +21,8 @@
 .dashboard-masthead .dashboard-masthead__date { margin-bottom: 7px; color: #ffe0bb; font-weight: 600; }
 .dashboard-masthead time { margin-inline-start: 4px; color: #f7f8ff; font-variant-numeric: tabular-nums; }
 .dashboard-masthead__actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.dashboard-masthead .dashboard-masthead__actions > * { border-color: #9caed8; background: #263d6e; color: #f4f6ff; }
-.dashboard-masthead .dashboard-masthead__actions > :hover:not(:disabled) { background: #324c84; color: #fff; }
+.dashboard-masthead .dashboard-masthead__actions > * { border-color: color-mix(in srgb, #f5f7ff 60%, var(--color-masthead)); background: color-mix(in srgb, var(--color-masthead) 89%, #f5f7ff); color: #f4f6ff; }
+.dashboard-masthead .dashboard-masthead__actions > :hover:not(:disabled) { background: color-mix(in srgb, var(--color-masthead) 76%, #f5f7ff); color: #fff; }
 .dashboard-masthead .dashboard-masthead__actions > :focus-visible { outline-color: #f5f7ff; }
 .dashboard-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .47fr); align-items: start; gap: clamp(16px, 2.5vw, 34px); }
 .dashboard-columns--wide-services { grid-template-columns: minmax(0, 1fr); }

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ModuleHeader } from '@/components/Shared'
 import { useNavigate } from 'react-router-dom'
 import { useUserPreferences } from '@/contexts/useUserPreferences'
+import { systemThemes, themePalettes, type AppearanceTheme } from '@/models/Appearance'
 import { authService } from '@/services'
 import { persistor } from '@/store'
 import { useAppDispatch } from '@/store/hooks'
@@ -10,7 +11,7 @@ import { forceLogout } from '@/store/features/auth/authSlice'
 const commonTimezones = ['UTC', 'Europe/Madrid', 'Europe/London', 'America/New_York', 'America/Los_Angeles', 'Asia/Tokyo', 'Australia/Sydney']
 
 export const SettingsProfilePage = () => {
-	const { preferences, updatePreferences, saving, persistence, ready } = useUserPreferences()
+	const { preferences, theme, changeTheme, updatePreferences, saving, persistence, ready } = useUserPreferences()
 	const dispatch = useAppDispatch()
 	const navigate = useNavigate()
 	const [timezone, setTimezone] = useState(preferences.timezone)
@@ -19,6 +20,11 @@ export const SettingsProfilePage = () => {
 	const [confirmPassword, setConfirmPassword] = useState('')
 	const [passwordSaving, setPasswordSaving] = useState(false)
 	const [passwordError, setPasswordError] = useState<string | null>(null)
+	const themeOption = (option: { id: AppearanceTheme; name: string }) => <label key={option.id} className='appearance-choice'>
+		<input type='radio' name='theme' value={option.id} checked={theme === option.id} onChange={() => changeTheme(option.id)} />
+		<span className='appearance-choice__preview' data-preview-theme={option.id} aria-hidden='true'><span>Aa</span><i /></span>
+		<strong>{option.name}</strong>
+	</label>
 
 	useEffect(() => {
 		if (ready) setTimezone(preferences.timezone)
@@ -61,15 +67,16 @@ export const SettingsProfilePage = () => {
 				<button className='button-primary' type='submit' disabled={saving}>Save timezone</button>
 			</form>
 		</section>
-		<section className='settings-section'>
-			<div><h3>Appearance</h3><p>Use your device theme or keep Household consistently light or dark.</p></div>
-			<fieldset className='appearance-choices'><legend className='sr-only'>Theme</legend>
-				{(['system', 'light', 'dark'] as const).map(theme => <label key={theme} className={`appearance-choice appearance-choice--${theme}`}>
-					<input type='radio' name='theme' value={theme} checked={preferences.visualPreference === theme} onChange={() => void updatePreferences({ visualPreference: theme })} />
-					<span className='appearance-choice__preview' aria-hidden='true'><i /><i /><i /></span>
-					<strong>{theme === 'system' ? 'System' : theme === 'light' ? 'Light' : 'Dark'}</strong>
-				</label>)}
-			</fieldset>
+		<section className='settings-section appearance-section'>
+			<div><h3>Appearance</h3><p>System, Light and Dark sync with your account. The Games Database palettes are saved for your account in this browser.</p></div>
+			<div className='appearance-groups'>
+				<fieldset className='appearance-group'><legend>Household</legend>
+					<div className='appearance-choices'>{systemThemes.map(themeOption)}</div>
+				</fieldset>
+				<fieldset className='appearance-group'><legend>Games Database palettes</legend>
+					<div className='appearance-choices'>{themePalettes.map(themeOption)}</div>
+				</fieldset>
+			</div>
 		</section>
 		<section className='settings-section'>
 			<div><h3>Change password</h3><p>Changing your password ends your Household sessions. You will need to sign in again on this and other devices.</p></div>

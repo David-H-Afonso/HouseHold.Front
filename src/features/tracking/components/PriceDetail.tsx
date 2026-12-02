@@ -29,7 +29,7 @@ export default function PriceDetail({ name, watch, watches, recommended, asOf, d
   const differentMinimum = market && low.cents !== null && (low.platform !== point?.activationPlatform || low.delivery !== point?.deliveryType || low.language !== point?.languageRestriction);
   const linked = watches.some(item => item.provider === 'steam') && watches.some(item => item.provider === 'allkeyshop');
   const region = point?.region === 'GLOBAL' ? 'Global' : point?.region === 'EUROPE' ? 'Europa' : point?.region;
-  return <section id="game-price-detail" className="panel tracking-price-detail lean-detail" aria-labelledby="game-detail-title">
+  return <section id="game-price-detail" className="panel tracking-price-detail" aria-labelledby="game-detail-title">
     <div className="detail-heading"><div><h2 id="game-detail-title">{name}</h2><span>{watch.edition !== 'Standard' ? `${watch.edition} · ` : ''}{market && point ? `${platformLabel(point.activationPlatform)} · ${deliveryLabel(point.deliveryType)}` : sourceLabel(watch)}{region ? ` · ${region}` : ''}</span></div>
       <div className="detail-actions"><button className="icon-button" disabled={disabled} aria-label={`Editar juego ${watch.name}`} title={`Editar ${sourceLabel(watch)}`} onClick={() => openModal({ kind: 'edit-game', game: watch })}><Pencil size={18} /></button>
         <button className="icon-button" disabled={disabled} onClick={() => onInclude?.(watch, !watch.includeInWidget)} aria-pressed={watch.includeInWidget} aria-label={`${watch.includeInWidget ? 'Ocultar' : 'Mostrar'} ${watch.name} en el widget`}>{watch.includeInWidget ? <Eye size={18} /> : <EyeOff size={18} />}</button>

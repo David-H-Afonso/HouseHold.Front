@@ -161,8 +161,8 @@ export default function WatchDialog({ modal, data, onClose, mutate }: { modal: W
     <form className="watch-form" onSubmit={submit}>
       <div className="dialog-body"><fieldset className="dialog-fields" disabled={locked}>
       {(modal.kind === 'software' || modal.kind === 'edit-software') && <>
-        {editedSoftware && <label className="form-field"><span className="field-label">Nombre del proyecto</span><input name="name" autoFocus required maxLength={100} defaultValue={editedSoftware.name} /></label>}
-        <label className="form-field"><span className="field-label">Fuente</span><input name="source" value={softwareSource} onChange={event => setSoftwareSource(event.target.value)} autoFocus={!editedSoftware} readOnly={provider === 'node-lts' || provider === 'dotnet'} required maxLength={500} placeholder={provider === 'npm' ? '@scope/paquete' : 'URL del repositorio de GitHub'} autoCapitalize="off" spellCheck={false} /></label>
+        {editedSoftware && <label className="form-field"><span className="field-label">Nombre del proyecto</span><input name="name" required maxLength={100} defaultValue={editedSoftware.name} /></label>}
+        <label className="form-field"><span className="field-label">Fuente</span><input name="source" value={softwareSource} onChange={event => setSoftwareSource(event.target.value)} readOnly={provider === 'node-lts' || provider === 'dotnet'} required maxLength={500} placeholder={provider === 'npm' ? '@scope/paquete' : 'URL del repositorio de GitHub'} autoCapitalize="off" spellCheck={false} /></label>
         {!editedSoftware && <CreatableComboBox label="Nombre del proyecto" name="name" value={projectName} onChange={setProjectName} options={savedNames} hint="Opcional" placeholder="Se obtiene de la fuente" />}
         <div className="form-columns"><label className="form-field"><span className="field-label">Proveedor</span><select value={provider} onChange={event => changeProvider(event.target.value as SoftwareWatch['provider'])}><option value="github">GitHub</option><option value="npm">npm</option>{editedSoftware && <><option value="github-tags">GitHub · etiquetas</option><option value="node-lts">Node.js LTS</option><option value="dotnet">.NET SDK</option></>}</select></label>
           <label className="form-field"><span className="field-label">Categoría</span><select name="group" defaultValue={editedSoftware?.group ?? 'project'}><option value="project">Proyecto</option><option value="server">Servidor</option><option value="pc">Equipo</option></select></label></div>
@@ -173,7 +173,7 @@ export default function WatchDialog({ modal, data, onClose, mutate }: { modal: W
         {editedSoftware && <details className="advanced-options"><summary>Origen de la instalación</summary><label className="form-field"><span className="field-label">Nota de instalación</span><input name="installedOn" maxLength={100} defaultValue={editedSoftware.installedOn ?? ''} /></label></details>}
       </>}
       {editedGame && <>
-        <label className="form-field"><span className="field-label">Nombre del juego</span><input name="name" autoFocus required maxLength={150} defaultValue={editedGame.name} /></label>
+        <label className="form-field"><span className="field-label">Nombre del juego</span><input name="name" required maxLength={150} defaultValue={editedGame.name} /></label>
         {sharedName && <p className="field-help">El nombre se aplica a las fuentes vinculadas; objetivos e históricos siguen separados.</p>}
         <label className="form-field"><span className="field-label">Enlace de {sourceLabel(editedGame)}</span><input name="sourceUrl" value={sourceUrl} onChange={event => setSourceUrl(event.target.value)} readOnly={historyLocked} required maxLength={500} inputMode="url" autoCapitalize="off" spellCheck={false} /></label>
         {historyLocked && <p className="field-help">La fuente y sus filtros se mantienen para conservar el histórico. Puedes corregir el nombre y el objetivo.</p>}
@@ -185,7 +185,7 @@ export default function WatchDialog({ modal, data, onClose, mutate }: { modal: W
         </details>}
       </>}
       {modal.kind === 'game' && <>
-        <label className="form-field"><span className="field-label">Enlace de AllKeyShop o Steam</span><input name="sourceUrl" value={sourceUrl} onChange={event => { setSourceUrl(event.target.value); setResolved(null); }} autoFocus required maxLength={500} inputMode="url" placeholder="Pega el enlace del juego" autoCapitalize="off" spellCheck={false} /></label>
+        <label className="form-field"><span className="field-label">Enlace de AllKeyShop o Steam</span><input name="sourceUrl" value={sourceUrl} onChange={event => { setSourceUrl(event.target.value); setResolved(null); }} required maxLength={500} inputMode="url" placeholder="Pega el enlace del juego" autoCapitalize="off" spellCheck={false} /></label>
         <div className="link-inspection"><span>{resolved?.name}</span><button type="button" className="text-button" disabled={!sourceUrl.trim() || locked} onClick={() => void inspectLink()}>{resolving ? <LoaderCircle size={16} className="spinning" /> : <Check size={16} />}Comprobar enlace</button></div>
         <label className="form-field"><span className="field-label">Objetivo en EUR <span className="optional">Opcional</span></span><input name="target" inputMode="decimal" placeholder="Ej. 10,00" maxLength={9} /></label>
         <label className="checkbox-field counterpart-choice"><input name="includeCounterpart" type="checkbox" defaultChecked /><span>Añadir también {steam ? 'AllKeyShop' : 'Steam oficial'} con el mismo objetivo inicial</span></label>
@@ -200,19 +200,19 @@ export default function WatchDialog({ modal, data, onClose, mutate }: { modal: W
       </>}
       {modal.kind === 'installed' && <>
         <p className="form-subject-line">{modal.watch.name}<span>Publicada: {modal.watch.latestVersion ?? 'sin comprobar'}</span></p>
-        <label className="form-field"><span className="field-label">Versión instalada</span><input name="installedVersion" autoFocus maxLength={100} defaultValue={modal.watch.installedVersion ?? ''} placeholder="Sin indicar" autoCapitalize="off" spellCheck={false} /></label>
+        <label className="form-field"><span className="field-label">Versión instalada</span><input name="installedVersion" maxLength={100} defaultValue={modal.watch.installedVersion ?? ''} placeholder="Sin indicar" autoCapitalize="off" spellCheck={false} /></label>
         <CreatableComboBox label="Equipo / ubicación" name="location" value={location} onChange={setLocation} options={data.locations.map(item => item.name)} suggestions={locationSuggestions} canonicalize={locationDisplayName} placeholder="Elegir o crear" />
         <p className="field-help">Etiqueta para filtrar, sin detección remota.{modal.watch.localTool ? ` La detección se ejecuta en ${data.host}.` : ' Indica manualmente la versión de otros equipos.'}</p>
         <details className="advanced-options"><summary>Origen de la instalación</summary><label className="form-field"><span className="field-label">Nota de instalación</span><input name="installedOn" maxLength={100} defaultValue={modal.watch.installedOn ?? ''} placeholder="Nota o equipo donde se comprobó" /></label></details>
       </>}
       {modal.kind === 'counterpart' && <>
         <p className="form-subject-line">{modal.game.name}<span>{sourceLabel(modal.game)} · {modal.game.edition}</span></p>
-        <label className="form-field"><span className="field-label">Enlace de {modal.game.provider === 'steam' ? 'AllKeyShop' : 'Steam'} <span className="optional">Opcional</span></span><input name="counterpartUrl" maxLength={500} autoFocus inputMode="url" defaultValue={modal.game.counterpartUrl ?? ''} placeholder="Vacío para buscar automáticamente" autoCapitalize="off" spellCheck={false} /></label>
+        <label className="form-field"><span className="field-label">Enlace de {modal.game.provider === 'steam' ? 'AllKeyShop' : 'Steam'} <span className="optional">Opcional</span></span><input name="counterpartUrl" maxLength={500} inputMode="url" defaultValue={modal.game.counterpartUrl ?? ''} placeholder="Vacío para buscar automáticamente" autoCapitalize="off" spellCheck={false} /></label>
         {modal.game.counterpartNote && <details className="price-disclosure"><summary>Detalle de la búsqueda</summary><p className="price-disclosure-body">{modal.game.counterpartNote}</p></details>}
       </>}
       {modal.kind === 'target' && <>
         <p className="form-subject-line">{modal.game.name}<span>{sourceLabel(modal.game)} · {money(modal.game.current?.priceCents)}</span></p>
-        <label className="form-field"><span className="field-label">Precio objetivo en EUR</span><input name="target" autoFocus inputMode="decimal" defaultValue={modal.game.targetCents === null ? '' : (modal.game.targetCents / 100).toFixed(2)} placeholder="Vacío para quitar la meta" maxLength={9} /></label>
+        <label className="form-field"><span className="field-label">Precio objetivo en EUR</span><input name="target" inputMode="decimal" defaultValue={modal.game.targetCents === null ? '' : (modal.game.targetCents / 100).toFixed(2)} placeholder="Vacío para quitar la meta" maxLength={9} /></label>
       </>}
       {modal.kind === 'delete-software' && <p className="form-intro">¿Dejar de seguir <strong>{modal.watch.name}</strong>?</p>}
       {modal.kind === 'delete-game' && <p className="form-intro">Se eliminará <strong>{sourceLabel(modal.game)}</strong> de <strong>{modal.game.name}</strong>, incluido su histórico. Las otras fuentes no se borran.</p>}

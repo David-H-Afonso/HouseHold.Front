@@ -47,7 +47,7 @@ function Cover({ url, client }: { url: string | null; client: MangaProps['client
     };
   }, [url, client]);
   return <span ref={anchor} className="manga-cover" aria-hidden="true"><BookOpen size={19} />
-    {image && image.path === url && <img src={image.objectUrl} alt="" onError={() => setImage(null)} />}
+    {image && image.path === url && <img src={image.objectUrl} width={64} height={96} alt="" onError={() => setImage(null)} />}
   </span>;
 }
 
@@ -201,7 +201,7 @@ export default function Manga({ watches, komga, pollingEnabled, disabled, client
   }
 
   return <div className="manga-page">
-    {komga && !komga.connected && <div className="offline-notice"><Library size={16} aria-hidden="true" /><span>Para comparar con tu biblioteca, <Link to="/seguimiento?view=settings&tab=integrations">conecta Komga</Link>.</span></div>}
+    {!komga?.connected && <div className="offline-notice"><Library size={16} aria-hidden="true" /><span>Para comparar con tu biblioteca, <Link to="/seguimiento?view=settings&tab=integrations">{komga?.origin ? 'conecta Komga' : 'configura Komga'}</Link>.</span></div>}
     <form className="manga-search" role="search" aria-label="Buscar manga" onSubmit={submit}>
       <label className="search-input"><Search size={17} aria-hidden="true" /><span className="sr-only">Título del manga o enlace de Manga UP!</span>
         <input type="search" placeholder="Título del manga o enlace de Manga UP!" value={query} minLength={2} maxLength={150} onChange={event => setQuery(event.target.value)} />
@@ -247,8 +247,8 @@ export default function Manga({ watches, komga, pollingEnabled, disabled, client
     </section>}
 
     <section className="panel" aria-labelledby="manga-watches-title">
-      <div className="section-bar"><h2 id="manga-watches-title"><BookOpen size={17} aria-hidden="true" />Siguiendo <span className="counter">{series.length}</span></h2>
-        {series.length > 0 && <span className="counter">{pollingEnabled ? 'Revisión automática' : 'Revisión manual'}</span>}
+      <div className="section-bar"><h2 id="manga-watches-title">Series que sigues <span className="counter">{series.length}</span></h2>
+        {series.length > 0 && <span className="tracking-polling">{pollingEnabled ? 'Comprobación automática' : 'Comprobación manual'}</span>}
       </div>
       {series.length === 0 ? <p className="manga-empty">Sigue una serie desde los resultados para ver aquí sus capítulos nuevos.</p> :
         <ul className="manga-list manga-follows">{series.map(group => {

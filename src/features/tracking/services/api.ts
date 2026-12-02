@@ -1,6 +1,6 @@
 import { environment } from '@/environments';
 import { customFetch, isApiError } from '@/utils/customFetch';
-import type { BackupInspection, BackupRestoreResult, ConfigDocument, GameMutation, ImportPreview, KomgaSeries, Location, MangaProvider, MangaSearchGroup, MangaWatch, NewGame, NewSoftware, RefreshOptions, RefreshResult, ResolvedGame, UpdateGame, UpdateSoftware, WidgetPreferences } from '../types';
+import type { BackupInspection, BackupRestoreResult, ConfigDocument, Dashboard, GameMutation, ImportPreview, KomgaConnection, KomgaSeries, Location, MangaProvider, MangaSearchGroup, MangaWatch, NewGame, NewSoftware, RefreshOptions, RefreshResult, ResolvedGame, UpdateGame, UpdateSoftware, WidgetPreferences } from '../types';
 
 const tracking = environment.apiRoutes.tracking.base;
 export const mangaCoverPrefix = `${tracking}/manga/covers/`;
@@ -59,6 +59,17 @@ export function ownedApi(userId: string) {
     linkMangaSources: (id: string, sourceIds: string[]) => call<void>(`/manga/${id}/link`, 'POST', { sourceIds }),
     unlinkMangaSource: (id: string) => call<void>(`/manga/${id}/link`, 'DELETE'),
     unfollowManga: (id: string) => call<void>(`/manga/${id}`, 'DELETE'),
+    komgaConnection: async (signal?: AbortSignal): Promise<KomgaConnection> => {
+      try {
+        return await call<KomgaConnection>('/komga/connection', 'GET', undefined, signal);
+      } catch (reason) {
+        // Household API 2.1 only has PUT and DELETE at this path, and reports the status in the dashboard.
+        if (!(reason instanceof HttpError) || ![404, 405].includes(reason.status)) throw reason;
+        const { komga } = await call<Pick<Dashboard, 'komga'>>('/dashboard', 'GET', undefined, signal);
+        return { origin: komga?.origin ?? null, connected: komga?.connected === true, managedByEnvironment: true };
+      }
+    },
+    saveKomgaServer: (origin: string) => call<void>('/komga/server', 'PUT', { origin }),
     connectKomga: (apiKey: string) => call<void>('/komga/connection', 'PUT', { apiKey }),
     disconnectKomga: () => call<void>('/komga/connection', 'DELETE'),
     searchKomga: (title: string, signal?: AbortSignal) => call<KomgaSeries[]>(`/komga/search?q=${encodeURIComponent(title)}`, 'GET', undefined, signal),

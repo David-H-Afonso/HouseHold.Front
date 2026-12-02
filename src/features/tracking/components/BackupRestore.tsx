@@ -90,7 +90,7 @@ export default function BackupRestore({ client, destination, onImported }: {
     <div className="backup-restore__body">
       <div className="backup-restore__source">
         <DatabaseBackup size={24} aria-hidden="true" />
-        <div><h3>Copia de Watchboard</h3><p>Trae seguimientos, capítulos e historial desde el archivo SQLite.</p></div>
+        <div><h2>Copia de Watchboard</h2><p>Elige la base SQLite para ver los seguimientos y las lecturas que contiene.</p></div>
         <label className="button secondary backup-restore__choose"><FileUp size={17} aria-hidden="true" /><span>{file ? 'Elegir otra copia' : 'Elegir archivo'}</span>
           <input aria-label="Archivo SQLite de Watchboard" type="file" accept=".db,.sqlite,.sqlite3" disabled={busy !== null}
             onChange={event => { const next = event.target.files?.[0]; event.target.value = ''; if (next) void inspect(next); }} />

@@ -130,7 +130,7 @@ export interface MangaSearchHit {
 }
 export interface MangaSearchGroup { provider: MangaProvider; results: MangaSearchHit[]; error: string | null }
 export interface MangaChapter { key: string; label: string; url: string | null; publishedAt: string | null }
-export interface KomgaConnection { origin: string; connected: boolean }
+export interface KomgaConnection { origin: string | null; connected: boolean; managedByEnvironment?: boolean }
 export interface KomgaSeries { id: string; title: string; bookCount: number; url: string }
 export interface KomgaReading {
   seriesId: string;

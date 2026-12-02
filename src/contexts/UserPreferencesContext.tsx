@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useAppSelector } from '@/store/hooks'
 import { selectCurrentUser } from '@/store/features/auth/selector'
 import { createDefaultPreferences } from '@/models/api/Preferences'
+import { isThemePalette, readThemePalette, writeThemePalette, type AppearanceTheme } from '@/models/Appearance'
 import { preferencesService, type PreferencePersistence } from '@/services/PreferencesService'
 import { UserPreferencesContext } from './useUserPreferences'
 import type { UserPreferences } from '@/models/api/Preferences'
@@ -12,6 +13,8 @@ export const UserPreferencesProvider = ({ children }: { children: ReactNode }) =
 	const user = useAppSelector(selectCurrentUser)
 	const userId = user?.userId ?? 'anonymous'
 	const [preferences, setPreferences] = useState(createDefaultPreferences)
+	const [palette, setPalette] = useState(() => readThemePalette(userId))
+	const theme = palette ?? preferences.visualPreference
 	const [ready, setReady] = useState(false)
 	const [saving, setSaving] = useState(false)
 	const [persistence, setPersistence] = useState<PreferencePersistence>('device')
@@ -29,6 +32,7 @@ export const UserPreferencesProvider = ({ children }: { children: ReactNode }) =
 		resetPendingRef.current = false
 		setSaving(false)
 		setReady(false)
+		setPalette(readThemePalette(userId))
 		preferencesService.load(userId).then((result) => {
 			if (!active || generation !== generationRef.current) return
 			preferencesRef.current = result.preferences
@@ -39,19 +43,22 @@ export const UserPreferencesProvider = ({ children }: { children: ReactNode }) =
 		return () => { active = false }
 	}, [userId])
 
-	useEffect(() => {
-		const theme = preferences.visualPreference
-		document.documentElement.dataset.theme = theme
-		document.documentElement.style.colorScheme = theme === 'system' ? 'light dark' : theme
+	useLayoutEffect(() => {
+		if (!ready) return
+		const root = document.documentElement
+		root.dataset.theme = theme
 		try { localStorage.setItem('household:theme', theme) } catch { /* Theme remains applied for this session. */ }
 		const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-		const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
-		const updateChrome = () => { if (themeColor) themeColor.content = theme === 'dark' || theme === 'system' && systemTheme.matches ? '#15181f' : '#f5f6f9' }
+		const updateChrome = () => {
+			const background = getComputedStyle(root).getPropertyValue('--color-bg').trim()
+			if (themeColor && background) themeColor.content = background
+		}
 		updateChrome()
 		if (theme !== 'system') return
+		const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
 		systemTheme.addEventListener('change', updateChrome)
 		return () => systemTheme.removeEventListener('change', updateChrome)
-	}, [preferences.visualPreference])
+	}, [ready, theme])
 
 	const persist = async (next: UserPreferences) => {
 		preferencesRef.current = next
@@ -103,6 +110,17 @@ export const UserPreferencesProvider = ({ children }: { children: ReactNode }) =
 		return persist(next)
 	}
 
+	const changeTheme = (next: AppearanceTheme) => {
+		if (isThemePalette(next)) {
+			setPalette(next)
+			writeThemePalette(userId, next)
+		} else {
+			setPalette(null)
+			writeThemePalette(userId, null)
+			void updatePreferences({ visualPreference: next })
+		}
+	}
+
 	const resetPreferences = () => {
 		if (resetPendingRef.current) return
 		resetPendingRef.current = true
@@ -128,7 +146,7 @@ export const UserPreferencesProvider = ({ children }: { children: ReactNode }) =
 	}
 
 	return (
-		<UserPreferencesContext.Provider value={{ preferences, ready, saving, persistence, updatePreferences, resetPreferences }}>
+		<UserPreferencesContext.Provider value={{ preferences, theme, changeTheme, ready, saving, persistence, updatePreferences, resetPreferences }}>
 			{ready ? children : <div className='preference-loading' role='status'>Loading your preferences…</div>}
 		</UserPreferencesContext.Provider>
 	)

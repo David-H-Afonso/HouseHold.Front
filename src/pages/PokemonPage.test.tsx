@@ -7,6 +7,7 @@ import { ProviderLinksContext } from '@/contexts/useProviderLinks'
 import { UserPreferencesContext } from '@/contexts/useUserPreferences'
 import { createDefaultPreferences, type UserPreferences } from '@/models/api/Preferences'
 import { moduleService } from '@/services'
+import { preferencesValue } from '@/test/preferences'
 import { PokemonPage } from './PokemonPage'
 
 const PreferencesHarness = ({ children }: { children: ReactNode }) => {
@@ -14,7 +15,7 @@ const PreferencesHarness = ({ children }: { children: ReactNode }) => {
 	const updatePreferences = async (update: Partial<UserPreferences> | ((current: UserPreferences) => UserPreferences)) => {
 		setPreferences((current) => typeof update === 'function' ? update(current) : { ...current, ...update })
 	}
-	return <UserPreferencesContext.Provider value={{ preferences, ready: true, saving: false, persistence: 'server', updatePreferences, resetPreferences: () => {} }}>{children}</UserPreferencesContext.Provider>
+	return <UserPreferencesContext.Provider value={preferencesValue({ preferences, updatePreferences })}>{children}</UserPreferencesContext.Provider>
 }
 
 describe('Pokémon sprite selection', () => {

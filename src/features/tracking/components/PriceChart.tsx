@@ -30,16 +30,18 @@ export default function PriceChart({ history, target, days, name, asOf }: Props)
   }
   const last = points.at(-1)!;
   return <figure className="price-chart">
-    <div className="chart-scale"><span>{money(Math.round(max))}</span><span>{money(Math.round((min + max) / 2))}</span><span>{money(Math.round(min))}</span></div>
-    <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-labelledby={`${id}-title ${id}-description`}>
-      <title id={`${id}-title`}>Histórico de precios de {name}</title>
-      <desc id={`${id}-description`}>{points.length} observaciones reales en los últimos {days} días. Los huecos no tienen precios confirmados. Última: {money(last.priceCents)}, {exactTime(last.observedAt)}.{target === null ? '' : ` Objetivo: ${money(target)}.`}</desc>
-      {[inset.y, height / 2, height - inset.y].map(position => <line key={position} x1={0} x2={width} y1={position} y2={position} className="chart-grid" />)}
-      {target !== null && <line x1={0} x2={width} y1={y(target)} y2={y(target)} className="chart-target" />}
-      {segments.filter(segment => segment.length > 1).map(segment => <path key={segment[0].id} d={segment.map((point, index) => `${index ? 'L' : 'M'} ${x(point)} ${y(point.priceCents)}`).join(' ')} className="chart-line" />)}
-      {points.slice(0, -1).map(point => <circle key={point.id} cx={x(point)} cy={y(point.priceCents)} r="2.5" className="chart-point" />)}
-      <circle cx={x(last)} cy={y(last.priceCents)} r="7" fill="#d5efec" stroke="#08717b" strokeWidth="3" />
-    </svg>
+    <div className="chart-plot">
+      <div className="chart-scale" aria-hidden="true"><span>{money(Math.round(max))}</span><span>{money(Math.round((min + max) / 2))}</span><span>{money(Math.round(min))}</span></div>
+      <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-labelledby={`${id}-title ${id}-description`}>
+        <title id={`${id}-title`}>Histórico de precios de {name}</title>
+        <desc id={`${id}-description`}>{points.length} observaciones reales en los últimos {days} días. Los huecos no tienen precios confirmados. Última: {money(last.priceCents)}, {exactTime(last.observedAt)}.{target === null ? '' : ` Objetivo: ${money(target)}.`}</desc>
+        {[inset.y, height / 2, height - inset.y].map(position => <line key={position} x1={0} x2={width} y1={position} y2={position} className="chart-grid" vectorEffect="non-scaling-stroke" />)}
+        {target !== null && <line x1={0} x2={width} y1={y(target)} y2={y(target)} className="chart-target" vectorEffect="non-scaling-stroke" />}
+        {segments.filter(segment => segment.length > 1).map(segment => <path key={segment[0].id} d={segment.map((point, index) => `${index ? 'L' : 'M'} ${x(point)} ${y(point.priceCents)}`).join(' ')} className="chart-line" vectorEffect="non-scaling-stroke" />)}
+        {points.slice(0, -1).map(point => <circle key={point.id} cx={x(point)} cy={y(point.priceCents)} r="2.5" className="chart-point" />)}
+        <circle className="chart-endpoint" cx={x(last)} cy={y(last.priceCents)} r="5" vectorEffect="non-scaling-stroke" />
+      </svg>
+    </div>
     <figcaption className="chart-caption"><span>{shortDate(new Date(cutoff).toISOString())}</span>
       <span>{history.length === 1 ? 'Primera lectura' : `${points.length} lecturas`}</span>
       <span>{shortDate(asOf)}</span></figcaption>

@@ -8,6 +8,7 @@ interface ConfirmActionDialogProps {
 	title: string
 	description: string
 	confirmLabel?: string
+	labels?: { close: string; cancel: string; submitting: string }
 	requiredPhrase?: string
 	busy?: boolean
 	error?: string | null
@@ -20,6 +21,7 @@ export const ConfirmActionDialog = ({
 	title,
 	description,
 	confirmLabel = 'Confirm',
+	labels = { close: 'Close dialog', cancel: 'Cancel', submitting: 'Submitting…' },
 	requiredPhrase,
 	busy = false,
 	error,
@@ -47,7 +49,7 @@ export const ConfirmActionDialog = ({
 				<form onSubmit={(event) => { event.preventDefault(); if (matches && !busy) onConfirm() }}>
 					<div className='confirm-dialog__heading'>
 						<h2 id={titleId}>{title}</h2>
-						<button type='button' className='confirm-dialog__close' onClick={cancel} disabled={busy} aria-label='Close dialog'><Icon name='close' /></button>
+						<button type='button' className='confirm-dialog__close' onClick={cancel} disabled={busy} aria-label={labels.close}><Icon name='close' /></button>
 					</div>
 					<p id={descriptionId}>{description}</p>
 					{requiredPhrase && <label className='confirm-dialog__field' htmlFor={confirmationId}>
@@ -66,9 +68,9 @@ export const ConfirmActionDialog = ({
 					</label>}
 					{error && <p className='confirm-dialog__error' id={errorId} role='alert'>{error}</p>}
 					<div className='confirm-dialog__actions'>
-						<button type='button' className='button-secondary' onClick={cancel} disabled={busy}>Cancel</button>
+						<button type='button' className='button-secondary' onClick={cancel} disabled={busy}>{labels.cancel}</button>
 						<button type='submit' className='button-danger' disabled={!matches || busy}>
-							{busy ? 'Submitting…' : confirmLabel}
+							{busy ? labels.submitting : confirmLabel}
 						</button>
 					</div>
 				</form>
