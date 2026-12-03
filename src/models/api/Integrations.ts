@@ -68,6 +68,7 @@ export interface HouseholdConnection {
 	lastValidatedAt?: string | null
 	lastError?: string | null
 	hostedSettingsUrl?: string | null
+	persistentRefreshGrant?: boolean
 }
 
 export interface HouseholdAuthorizationResponse {

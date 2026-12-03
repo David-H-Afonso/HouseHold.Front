@@ -26,8 +26,10 @@ playwright-report/
 *.sqlite3
 *.sqlite-wal
 *.sqlite-shm
+*.sqlite-journal
 *.sqlite3-wal
 *.sqlite3-shm
+*.sqlite3-journal
 
 # Local environment and evidence
 .env

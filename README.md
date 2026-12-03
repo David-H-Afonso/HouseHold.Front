@@ -12,10 +12,10 @@ Household account.
 
 - **Home and Agenda:** see saved daily readings, work through tasks and browse the calendar.
 - **Library:** browse games, pick up a Jellyfin title, see Jellywatch releases and make Seerr requests.
-- **Seguimiento:** track manga, versions and prices. Preview a Watchboard backup before
-  importing it, or transfer widget preferences and sources as JSON.
+- **Seguimiento:** track manga, versions and prices. Manual checks run in the background.
+  Preview a Watchboard backup before importing it, or transfer widget preferences and sources as JSON.
 - **Services:** check app health, see workflow status and manage account connections.
-  Light and dark themes work on mobile and desktop.
+  Switch between light, dark and Games Database palettes on mobile or desktop.
 
 ## Run locally
 
@@ -55,6 +55,12 @@ defines the API service. For same-origin proxying, put the web container on the
 same Docker network so it can resolve `household-api`.
 
 ## Versioning and support
+
+Use Household API **2.2.0** for persistent provider grants and for storing a Komga
+server address from the web. Open **Settings → Integrations** to link a provider,
+check whether its grant has time-based expiry, or configure Komga. Follow the
+[provider rollout guide](https://github.com/David-H-Afonso/HouseHold.Api/blob/main/docs/provider-accounts.md)
+for the matching versions. A previously expired connection needs new consent once.
 
 The [commit and version rules](scripts/versioning/README.md) calculate a version
 from every Conventional Commit and keep the npm manifest and lockfile synchronized.

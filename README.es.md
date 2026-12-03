@@ -12,10 +12,12 @@ están tus servicios. Reúne las aplicaciones vinculadas con una sola cuenta de 
 - **Inicio y Agenda:** revisa las lecturas guardadas, completa tareas y consulta el calendario.
 - **Biblioteca:** navega por tus juegos, continúa un título en Jellyfin, consulta estrenos
   en Jellywatch y solicita películas o series en Seerr.
-- **Seguimiento:** vigila manga, versiones y precios. Previsualiza una copia de Watchboard
-  antes de importarla o traslada fuentes y preferencias del widget con JSON.
+- **Seguimiento:** vigila manga, versiones y precios. Las comprobaciones manuales
+  siguen en segundo plano. Previsualiza una copia de Watchboard antes de importarla
+  o traslada fuentes y preferencias del widget con JSON.
 - **Servicios:** comprueba el estado de las apps y los flujos de GitHub y gestiona las
-  cuentas vinculadas. Los temas claro y oscuro funcionan en móvil y escritorio.
+  cuentas vinculadas. Los temas claro, oscuro y las paletas de Games Database
+  funcionan en móvil y escritorio.
 
 ## Ejecutar en local
 
@@ -55,6 +57,12 @@ define el servicio de API. Para usar el proxy del mismo origen, añade el conten
 web a esa red de Docker para que pueda resolver `household-api`.
 
 ## Versionado y soporte
+
+Usa Household API **2.2.0** para los permisos persistentes y para guardar la dirección
+de Komga desde la web. En **Ajustes → Integraciones** puedes vincular una cuenta,
+comprobar si su permiso caduca por tiempo o configurar Komga. Consulta las versiones
+compatibles en la [guía de actualización](https://github.com/David-H-Afonso/HouseHold.Api/blob/main/docs/provider-accounts.md).
+Si una autorización venció, tendrás que vincular esa cuenta una vez más.
 
 Las [reglas de commits y versiones](scripts/versioning/README.md) calculan una versión
 por Conventional Commit y sincronizan el manifiesto npm y el lockfile. Los pushes a

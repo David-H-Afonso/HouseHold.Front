@@ -10,6 +10,9 @@ import { integrationService } from '@/services'
 import { BrandMark } from '@/components/Shared'
 import { safeExternalUrl } from '@/utils'
 import { useUserPreferences } from '@/contexts/useUserPreferences'
+import { useAppSelector } from '@/store/hooks'
+import { selectCurrentUser, selectIsAdmin } from '@/store/features/auth/selector'
+import { KomgaConnectionPanel } from '@/features/tracking/components/KomgaConnectionPanel'
 import './SettingsIntegrationsPage.scss'
 
 type ConnectionAction = 'connect' | 'test' | 'disconnect'
@@ -56,6 +59,7 @@ const safeErrors: Record<string, string> = {
 	provider_unavailable: 'The application could not be reached. Household retries automatically.',
 	revocation_failed: 'The application could not be disconnected. Try again.',
 	refresh_token_expired: 'Your connection expired. Reconnect to continue.',
+	provider_grant_invalid: 'The application no longer accepts this authorization. Link the account again to continue.',
 	token_unavailable: 'The saved connection can no longer be read. Reconnect to continue.',
 	identity_validation_failed: 'The connected account could not be verified.',
 	permission_missing: 'This connection is missing a permission. Reconnect to grant the latest access.',
@@ -81,6 +85,8 @@ const readCallbackBanner = (): Banner | null => {
 
 export const SettingsIntegrationsPage = () => {
 	const { preferences } = useUserPreferences()
+	const user = useAppSelector(selectCurrentUser)
+	const isAdmin = useAppSelector(selectIsAdmin)
 	const { hash } = useLocation()
 	const [connections, setConnections] = useState<HouseholdConnection[]>([])
 	const [loading, setLoading] = useState(true)
@@ -182,6 +188,7 @@ export const SettingsIntegrationsPage = () => {
 				connectedAt: null,
 				lastValidatedAt: null,
 				lastError: null,
+				persistentRefreshGrant: false,
 			})
 			setBanner({ tone: 'success', message: `${connection.displayName} was disconnected.` })
 			setDisconnectTarget(null)
@@ -198,9 +205,10 @@ export const SettingsIntegrationsPage = () => {
 			<ModuleHeader
 				title='Account connections'
 				description='Link the accounts Household reads. With a valid grant, Household renews access in the background.'
-				actions={<Link className='button-secondary' to='/seguimiento?view=settings&tab=integrations'><Icon name='tracking' />Komga settings</Link>}
+				actions={<Link className='button-secondary' to='/settings/integrations#connection-komga'><Icon name='tracking' />Komga</Link>}
 			/>
-			<div className='connection-explainer'><Icon name='apps' /><div><strong>Account access and service health are separate.</strong><p>A running app can still need account authorization. Check <Link to='/apps'>Apps</Link> for reachability and <Link to='/settings/apps'>Apps &amp; providers</Link> for Jellyfin or Seerr user mappings.</p></div></div>
+			<div className='connection-explainer'><Icon name='apps' /><div><strong>Account access and service health are separate.</strong><p>Check <Link to='/apps'>Apps</Link> for reachability. Set up Jellyfin and Seerr once in <Link to='/settings/apps?section=media'>Media access</Link>.</p></div></div>
+			{user && <KomgaConnectionPanel key={user.userId} userId={user.userId} isAdmin={isAdmin} />}
 			{hostedCount > 0 && <p className='connection-hosted'>Local preview: those apps accept authorization only on the published Household site. Authorizing there links your published account.</p>}
 
 			{banner && (
@@ -225,6 +233,7 @@ export const SettingsIntegrationsPage = () => {
 						const lastValidated = formatDate(connection.lastValidatedAt, preferences.timezone)
 						const connectedAt = formatDate(connection.connectedAt, preferences.timezone)
 						const serviceState = connection.lastError === 'provider_unavailable' ? 'Unreachable · retrying' : null
+						const keptGrant = connection.persistentRefreshGrant && (connection.status === 'Connected' || serviceState !== null)
 						const status = !connection.configured ? 'Not configured' : serviceState ?? (hostedSettings && !hasGrant ? 'Not linked locally' : statusLabels[connection.status])
 
 						return (
@@ -246,6 +255,7 @@ export const SettingsIntegrationsPage = () => {
 										<div className='connection-account'>
 											<span>Connected account</span>
 											<strong>{connection.accountDisplayName}</strong>
+											<span>{connection.persistentRefreshGrant ? 'No time-based expiry · revocable' : 'Renews automatically'}</span>
 										</div>
 									)}
 									{connection.lastError && (
@@ -275,7 +285,7 @@ export const SettingsIntegrationsPage = () => {
 										{action === 'test' ? 'Checking…' : 'Test'}
 										</button>
 									)}
-									{connection.configured && (hostedSettings ? <a className='connection-card__primary' href={hostedSettings} target='_blank' rel='noopener noreferrer'>Open published settings <Icon name='external' /></a> : <button
+									{connection.configured && !keptGrant && (hostedSettings ? <a className='connection-card__primary' href={hostedSettings} target='_blank' rel='noopener noreferrer'>Open published settings <Icon name='external' /></a> : <button
 										type='button'
 										className='connection-card__primary'
 										onClick={() => connect(connection)}
