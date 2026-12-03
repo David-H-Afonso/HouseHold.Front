@@ -6,7 +6,7 @@ import { useAppSelector } from '@/store/hooks';
 import { selectCurrentUser } from '@/store/features/auth/selector';
 import { ownedApi, HttpError } from './services/api';
 import { clearCache } from './services/dashboard';
-import type { Dashboard, RefreshResult, SoftwareWatch, User } from './types';
+import type { Dashboard, SoftwareWatch, User } from './types';
 import useDashboard from './hooks/useDashboard';
 import { groupGames, groupManga, hasSoftwareUpdate, onSale, recommendedWatch, sourceLabel } from './lib/tracking';
 import { money } from './lib/format';
@@ -91,11 +91,19 @@ function Workspace({ user }: { user: User }) {
     setChecking(true);
     setActionError(null);
     try {
-      const { value } = await board.mutate(() => client.refresh({ force: true, scope: view === 'prices' ? 'prices' : view === 'versions' ? 'versions' : 'all' }));
-      const result = value as RefreshResult;
-      setToast(result.checked === 0 ? 'Sin cambios nuevos.' : `${result.succeeded}/${result.checked} fuentes comprobadas.`);
+      const result = await client.refresh({ force: true, scope: view === 'prices' ? 'prices' : view === 'versions' ? 'versions' : 'all', background: true });
+      if ('queued' in result) {
+        setToast('Comprobación en segundo plano. Las lecturas se actualizarán aquí.');
+      } else {
+        void board.read();
+        setToast(result.checked === 0 ? 'Sin cambios nuevos.' : `${result.succeeded}/${result.checked} fuentes comprobadas.`);
+      }
     } catch (reason) {
       if (reason instanceof HttpError && reason.status === 409) setToast('Ya se están comprobando las fuentes.');
+      else if (reason instanceof HttpError && reason.status === 504) {
+        setActionError('La comprobación superó el tiempo de espera. Se conservan las lecturas guardadas.');
+        void board.read();
+      }
       else setActionError(reason instanceof Error ? reason.message : 'No se pudieron comprobar las fuentes.');
     } finally { setChecking(false); }
   }

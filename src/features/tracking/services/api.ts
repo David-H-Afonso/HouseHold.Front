@@ -1,6 +1,6 @@
 import { environment } from '@/environments';
 import { customFetch, isApiError } from '@/utils/customFetch';
-import type { BackupInspection, BackupRestoreResult, ConfigDocument, Dashboard, GameMutation, ImportPreview, KomgaConnection, KomgaSeries, Location, MangaProvider, MangaSearchGroup, MangaWatch, NewGame, NewSoftware, RefreshOptions, RefreshResult, ResolvedGame, UpdateGame, UpdateSoftware, WidgetPreferences } from '../types';
+import type { BackupInspection, BackupRestoreResult, ConfigDocument, Dashboard, GameMutation, ImportPreview, KomgaConnection, KomgaSeries, Location, MangaProvider, MangaSearchGroup, MangaWatch, NewGame, NewSoftware, RefreshOptions, RefreshResult, ResolvedGame, SourceRefreshResponse, UpdateGame, UpdateSoftware, WidgetPreferences } from '../types';
 
 const tracking = environment.apiRoutes.tracking.base;
 export const mangaCoverPrefix = `${tracking}/manga/covers/`;
@@ -29,7 +29,7 @@ export async function request<T>(path: string, method: Method = 'GET', body?: un
 export function ownedApi(userId: string) {
   const call = <T>(path: string, method: Method = 'GET', body?: unknown, signal?: AbortSignal) => request<T>(path, method, body, signal, userId);
   return {
-    refresh: (options?: RefreshOptions) => call<RefreshResult>('/refresh', 'POST', options),
+    refresh: (options?: RefreshOptions) => call<SourceRefreshResponse>('/refresh', 'POST', options),
     detect: () => call<RefreshResult>('/software/detect', 'POST'),
     addSoftware: (value: NewSoftware) => call<{ id: string }>('/software', 'POST', value),
     updateSoftware: (id: string, value: UpdateSoftware) => call<void>(`/software/${id}`, 'PUT', value),

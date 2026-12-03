@@ -181,7 +181,8 @@ export interface DashboardLoad {
   directCheckedAt?: string | null;
 }
 export interface RefreshResult { checked: number; succeeded: number; busy: boolean; finishedAt: string }
-export interface RefreshOptions { force: boolean; scope: 'all' | 'prices' | 'versions' }
+export type SourceRefreshResponse = RefreshResult | { queued: true };
+export interface RefreshOptions { force: boolean; scope: 'all' | 'prices' | 'versions'; background?: boolean }
 export type NewSoftware = Pick<SoftwareWatch, 'name' | 'group' | 'source' | 'installedVersion'> & { provider: 'github' | 'npm'; locationId?: string | null };
 export type UpdateSoftware = Pick<SoftwareWatch, 'name' | 'group' | 'provider' | 'source' | 'installedVersion' | 'installedOn' | 'locationId'>;
 export type NewGame = Pick<GameWatch, 'name' | 'sourceUrl' | 'edition' | 'region' | 'payment' | 'officialOnly' | 'targetCents'> & { includeSteam?: boolean; includeCounterpart?: boolean };
