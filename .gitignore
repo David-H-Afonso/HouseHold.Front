@@ -11,9 +11,11 @@ lerna-debug.log*
 node_modules/
 dist/
 dist-ssr/
+.vite/
 coverage/
 test-results/
 playwright-report/
+/artifacts/
 *.tsbuildinfo
 *.lscache
 *.bak
@@ -35,6 +37,9 @@ playwright-report/
 .env
 .env.*
 !.env.example
+!.env.*.example
+*.casaos.local.yml
+*.casaos.local.yaml
 *.key
 *.pem
 *.pfx

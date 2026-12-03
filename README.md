@@ -56,9 +56,10 @@ same Docker network so it can resolve `household-api`.
 
 ## Versioning and support
 
-Use Household API **2.2.0** for persistent provider grants and for storing a Komga
-server address from the web. Open **Settings → Integrations** to link a provider,
-check whether its grant has time-based expiry, or configure Komga. Follow the
+Use Household API **2.2.0 or later** for persistent provider grants, background
+tracking checks and saving the Komga address from the web. Open
+**Settings → Integrations** to link a provider, check whether its grant has
+time-based expiry, or configure Komga. Follow the
 [provider rollout guide](https://github.com/David-H-Afonso/HouseHold.Api/blob/main/docs/provider-accounts.md)
 for the matching versions. A previously expired connection needs new consent once.
 

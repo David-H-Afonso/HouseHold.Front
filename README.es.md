@@ -58,9 +58,10 @@ web a esa red de Docker para que pueda resolver `household-api`.
 
 ## Versionado y soporte
 
-Usa Household API **2.2.0** para los permisos persistentes y para guardar la dirección
-de Komga desde la web. En **Ajustes → Integraciones** puedes vincular una cuenta,
-comprobar si su permiso caduca por tiempo o configurar Komga. Consulta las versiones
+Usa Household API **2.2.0 o posterior** para los permisos persistentes, las comprobaciones
+en segundo plano y la configuración de Komga desde la web. En **Ajustes → Integraciones**
+puedes vincular una cuenta, comprobar si su permiso caduca por tiempo o configurar
+Komga. Consulta las versiones
 compatibles en la [guía de actualización](https://github.com/David-H-Afonso/HouseHold.Api/blob/main/docs/provider-accounts.md).
 Si una autorización venció, tendrás que vincular esa cuenta una vez más.
 
