@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, BookOpen, Check, FileUp, Gamepad2, GitBranch, LoaderCircle, Monitor, Plus,
   RefreshCw, Settings2, Target, Unplug, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -59,12 +59,30 @@ function Workspace({ user }: { user: User }) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
   const [detecting, setDetecting] = useState(false);
-  const [selectedPrice, setSelectedPrice] = useState<string | null>(null);
+  const [selectedPrice, setSelectedPrice] = useState<string | null>(() => query.get('view') === 'prices' ? query.get('watch') : null);
   const [quickLink, setQuickLink] = useState('');
   const data = sessionLost ? null : board.load?.data;
   const online = !sessionLost && board.load?.mode === 'panel';
+  const deepLinkId = query.get('watch');
+  const handledDeepLink = useRef<string | null>(null);
 
   useEffect(() => { window.scrollTo(0, 0); }, [view]);
+
+  useEffect(() => {
+    if (!data || !deepLinkId) return;
+    const request = `${view}:${deepLinkId}`;
+    if (handledDeepLink.current === request) return;
+    if (view === 'prices') {
+      const game = data.games.find(item => item.id === deepLinkId);
+      if (game) setSelectedPrice(game.id);
+    } else if (view === 'versions') {
+      const watch = data.software.find(item => item.id === deepLinkId);
+      if (watch) setUpdateGuide(watch);
+    } else if (view !== 'manga' || !data.manga?.some(item => item.id === deepLinkId)) {
+      return;
+    }
+    handledDeepLink.current = request;
+  }, [data, deepLinkId, view]);
 
   useEffect(() => {
     if (!toast) return;
@@ -122,7 +140,11 @@ function Workspace({ user }: { user: User }) {
     void mutate(() => kind === 'software' ? client.includeSoftware(id, value) : client.includeGame(id, value), value ? 'Incluido en el widget.' : 'Oculto en el widget.')
       .catch(reason => setActionError(reason instanceof Error ? reason.message : 'No se pudo cambiar el widget.'));
   }
-  function selectPrice(id: string | null) { setSelectedPrice(id); if (view === 'overview' && id) navigate('prices'); }
+  function selectPrice(id: string | null) {
+    setSelectedPrice(id);
+    if (view === 'overview' && id) setQuery({ view: 'prices', watch: id });
+    else if (view === 'prices') setQuery(id ? { view: 'prices', watch: id } : { view: 'prices' });
+  }
   function addFromLink(event: FormEvent) { event.preventDefault(); setModal({ kind: 'game', link: quickLink.trim() }); }
 
   const updates = data?.software.filter(hasSoftwareUpdate) ?? [];
@@ -207,13 +229,16 @@ function Workspace({ user }: { user: User }) {
         </form>
         {priceProps && <Prices {...priceProps} />}
       </>}
-      {data && view === 'manga' && <Manga watches={data.manga} komga={data.komga} pollingEnabled={data.pollingEnabled} disabled={!online} client={client} mutate={mutate}
+      {data && view === 'manga' && <Manga watches={data.manga} focusWatchId={deepLinkId} komga={data.komga} pollingEnabled={data.pollingEnabled} disabled={!online} client={client} mutate={mutate}
         onSessionLost={() => { clearCache(user.id); setSessionLost(true); }} />}
       {data && view === 'settings' && <Settings data={data} disabled={!online} mutate={mutate} openWidget={() => navigate('widget')} onConnectionChanged={() => { void board.read(false); }} />}
       {data && view === 'widget' && <WidgetView data={data} />}
     </div>
     {toast && <div className="toast" role="status"><Check size={18} /><span>{toast}</span><button className="icon-button" aria-label="Cerrar aviso" onClick={() => setToast(null)}><X size={16} /></button></div>}
     {modal && data && <WatchDialog key={modal.kind + ('watch' in modal ? modal.watch.id : 'game' in modal ? modal.game.id : '')} modal={modal} data={data} onClose={() => setModal(null)} mutate={mutate} />}
-    {updateGuide && data && <UpdateGuideDialog key={updateGuide.id} watch={updateGuide} platform={data.platform} isContainer={data.isContainer === true} onClose={() => setUpdateGuide(null)} />}
+    {updateGuide && data && <UpdateGuideDialog key={updateGuide.id} watch={updateGuide} platform={data.platform} isContainer={data.isContainer === true} onClose={() => {
+      setUpdateGuide(null);
+      if (view === 'versions' && query.get('watch')) setQuery({ view: 'versions' });
+    }} />}
   </section>;
 }

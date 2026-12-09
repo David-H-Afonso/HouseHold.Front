@@ -61,6 +61,7 @@ function KomgaHolding({ reading }: { reading: KomgaReading }) {
 
 interface MangaProps {
   watches?: MangaWatch[];
+  focusWatchId?: string | null;
   komga?: KomgaConnection | null;
   pollingEnabled: boolean;
   disabled: boolean;
@@ -69,7 +70,7 @@ interface MangaProps {
   onSessionLost: () => void;
 }
 
-export default function Manga({ watches, komga, pollingEnabled, disabled, client, mutate, onSessionLost }: MangaProps) {
+export default function Manga({ watches, focusWatchId, komga, pollingEnabled, disabled, client, mutate, onSessionLost }: MangaProps) {
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState<{ title: string; groups: MangaSearchGroup[] } | null>(null);
   const [searching, setSearching] = useState(false);
@@ -81,7 +82,19 @@ export default function Manga({ watches, komga, pollingEnabled, disabled, client
   const [selectedLinks, setSelectedLinks] = useState<Set<string>>(new Set());
   const [komgaTarget, setKomgaTarget] = useState<{ watchId: string; title: string } | null>(null);
   const controller = useRef<AbortController | null>(null);
+  const focusedWatch = useRef<string | null>(null);
   useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => {
+    if (!focusWatchId || !watches?.some(watch => watch.id === focusWatchId) || focusedWatch.current === focusWatchId) return;
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById(`manga-watch-${focusWatchId}`);
+      if (!target) return;
+      focusedWatch.current = focusWatchId;
+      target.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      target.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [focusWatchId, watches]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -160,7 +173,8 @@ export default function Manga({ watches, komga, pollingEnabled, disabled, client
     const chapterLink = safeLink(chapter?.url);
     const busy = pending.has(watch.id);
     const provider = providerName[watch.provider];
-    return <li className={`manga-watch${watch.hasNewChapter ? ' has-new' : ''}`} key={watch.id}>
+    return <li id={`manga-watch-${watch.id}`} tabIndex={focusWatchId === watch.id ? -1 : undefined} aria-current={focusWatchId === watch.id ? 'location' : undefined}
+      className={`manga-watch${watch.hasNewChapter ? ' has-new' : ''}`} key={watch.id}>
       <div className="manga-watch-title">
         {!inGroup && <Cover url={watch.coverUrl} client={client} />}
         <div><h3><a href={safeLink(watch.sourceUrl)} target="_blank" rel="noreferrer">{inGroup ? provider : watch.title}<ArrowUpRight size={13} aria-hidden="true" /></a></h3>

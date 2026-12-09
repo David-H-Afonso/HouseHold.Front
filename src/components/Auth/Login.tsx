@@ -16,10 +16,14 @@ export const Login = () => {
 	const [password, setPassword] = useState('')
 	const [passwordVisible, setPasswordVisible] = useState(false)
 
-	const locationState = location.state as { from?: { pathname?: string }; message?: string } | null
-	const requestedPath = locationState?.from?.pathname
+	const locationState = location.state as { from?: { pathname?: string; search?: string; hash?: string }; message?: string } | null
+	const destination = locationState?.from
+	const requestedPath = destination?.pathname
+	const safePath = requestedPath?.startsWith('/') && !requestedPath.startsWith('//') ? requestedPath : '/dashboard'
+	const from = safePath === requestedPath
+		? `${safePath}${destination?.search?.startsWith('?') ? destination.search : ''}${destination?.hash?.startsWith('#') ? destination.hash : ''}`
+		: safePath
 	const message = locationState?.message
-	const from = requestedPath?.startsWith('/') && !requestedPath.startsWith('//') ? requestedPath : '/dashboard'
 
 	const handleSubmit = async (e: FormEvent) => {
 		e.preventDefault()
