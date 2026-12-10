@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ModuleHeader } from '@/components/Shared'
+import { InstallAppButton } from '@/components/Shared/InstallAppButton'
 import { useNavigate } from 'react-router-dom'
 import { useUserPreferences } from '@/contexts/useUserPreferences'
 import { systemThemes, themePalettes, type AppearanceTheme } from '@/models/Appearance'
@@ -60,6 +61,7 @@ export const SettingsProfilePage = () => {
 	}
 	return <div className='settings-page'>
 		<ModuleHeader title='Profile' description='Manage your timezone, appearance and password.' />
+		<InstallAppButton />
 		<section className='settings-section'>
 			<div><h3>Timezone</h3><p>Dates are stored in UTC and displayed in this IANA timezone. Browser fallback: <strong>{Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'}</strong>.</p></div>
 			<form onSubmit={(event) => { event.preventDefault(); void updatePreferences({ timezone: timezone.trim() || 'UTC' }) }}>

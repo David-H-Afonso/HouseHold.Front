@@ -17,6 +17,14 @@ Household account.
 - **Services:** check app health, see workflow status and manage account connections.
   Switch between light, dark and Games Database palettes on mobile or desktop.
 
+## Install on mobile
+
+Open Household over HTTPS and choose **Install app** in the browser, or use the install button under **Settings → Profile**. An installed app opens in standalone mode without the address bar.
+
+Open `/noticias/` in the browser to add **Household Noticias** to the home screen. Android can also open the **Noticias** shortcut from the installed Household icon. If the browser does not offer a separate installation, use its add-to-home-screen menu to save the News page. Replace any older browser-only shortcut if it still opens with the address bar.
+
+Android and the installing browser control how external links open. In the installed News reader you can copy the original address and open it in another browser.
+
 ## Run locally
 
 Install **Node.js 22.13+**, **npm 10+**, and start the

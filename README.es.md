@@ -19,6 +19,14 @@ están tus servicios. Reúne las aplicaciones vinculadas con una sola cuenta de 
   cuentas vinculadas. Los temas claro, oscuro y las paletas de Games Database
   funcionan en móvil y escritorio.
 
+## Instalar en el móvil
+
+Abre Household por HTTPS en Chrome y elige **Instalar aplicación**. En **Ajustes → Perfil** también está el botón **Instalar Household**. La aplicación instalada se abre sin la barra de direcciones.
+
+Para tener un icono directo de Noticias, abre `/noticias/` en el navegador y usa **Añadir a inicio**. En Android también puedes mantener pulsado el icono de Household y elegir **Noticias**. Si el navegador no ofrece instalarla por separado, su menú permite guardar la página como acceso directo. Una instalación preexistente creada como acceso web puede requerir quitar ese icono y volver a instalar.
+
+Android y el navegador de instalación deciden cómo abrir los enlaces externos. En Noticias instalada puedes **Copiar enlace para otro navegador** y abrirlo con el que prefieras.
+
 ## Ejecutar en local
 
 Instala **Node.js 22.13+**, **npm 10+** y arranca la

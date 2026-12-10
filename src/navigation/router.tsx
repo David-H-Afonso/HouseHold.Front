@@ -33,6 +33,7 @@ const settingsPage = (element: ReactNode, adminOnly = false) => protectedPage(<S
 
 export const router = createBrowserRouter([
 	{ path: '/login', element: <PublicRoute><EmptyLayout><Login /></EmptyLayout></PublicRoute>, errorElement: <RouteError /> },
+	{ path: '/noticias/entrar', element: <PublicRoute destination='/noticias/'><EmptyLayout><Login defaultDestination='/noticias/' /></EmptyLayout></PublicRoute>, errorElement: <RouteError /> },
 	{ path: '/change-password', element: <ProtectedRoute allowPasswordChangeRequired><EmptyLayout>{suspended(<ChangePasswordPage />)}</EmptyLayout></ProtectedRoute>, errorElement: <RouteError /> },
 	{ path: '/invite', element: <EmptyLayout>{suspended(<InviteAcceptPage />)}</EmptyLayout>, errorElement: <RouteError /> },
 	{ path: '/', element: <Navigate to='/dashboard' replace /> },
@@ -42,7 +43,7 @@ export const router = createBrowserRouter([
 	{ path: '/apps', element: protectedPage(<AppsPage />), errorElement: <RouteError /> },
 	{ path: '/games', element: protectedPage(<GamesPage />), errorElement: <RouteError /> },
 	{ path: '/seguimiento', element: protectedPage(<TrackingPage />), errorElement: <RouteError /> },
-	{ path: '/noticias', element: <ProtectedRoute>{suspended(<NewsPage />)}</ProtectedRoute>, errorElement: <RouteError /> },
+	{ path: '/noticias', element: <ProtectedRoute signInPath='/noticias/entrar'>{suspended(<NewsPage />)}</ProtectedRoute>, errorElement: <RouteError /> },
 	{ path: '/media', element: protectedPage(<MediaPage />), errorElement: <RouteError /> },
 	{ path: '/media/requests', element: protectedPage(<SeerrRequestsPage />), errorElement: <RouteError /> },
 	{ path: '/media/jellyfin', element: <Navigate to='/jellyfin' replace /> },

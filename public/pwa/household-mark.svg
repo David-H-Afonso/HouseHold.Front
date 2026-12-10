@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Household">
+  <rect width="64" height="64" fill="#263d75"/>
+  <path d="M17 30 32 17l15 13v17H17V30Z" fill="none" stroke="#eef3ff" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M32 29v18M17 36h15" fill="none" stroke="#eef3ff" stroke-width="3"/>
+  <path d="M37 41h5" fill="none" stroke="#bdceff" stroke-width="3" stroke-linecap="round"/>
+</svg>

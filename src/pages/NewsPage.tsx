@@ -3,13 +3,16 @@ import { Link } from 'react-router-dom'
 import { useAppSelector } from '@/store/hooks'
 import { selectCurrentUser } from '@/store/features/auth/selector'
 import { customFetch } from '@/utils/customFetch'
+import { isStandalone, promptNewsInstall } from '@/utils/installApp'
 
 const readerUrl = '/noticias-servicio/reader.js'
 
-type NewsOptions = { method?: 'PUT'; body?: object; signal?: AbortSignal }
+type NewsOptions = { method?: 'PUT'; body?: object; signal?: AbortSignal; keepalive?: boolean }
 type NewsModule = {
 	mountReader: (target: HTMLElement, options: {
 		request: (path: string, options?: NewsOptions) => Promise<unknown>
+		install: typeof promptNewsInstall | null
+		standalone: boolean
 	}) => Promise<() => void>
 }
 
@@ -33,7 +36,9 @@ export const NewsPage = () => {
 			try {
 				const { mountReader } = await import(/* @vite-ignore */ readerUrl) as NewsModule
 				if (closed) return
-				const cleanup = await mountReader(host, { request: requestNews })
+				const standalone = isStandalone()
+				const install = standalone ? null : promptNewsInstall
+				const cleanup = await mountReader(host, { request: requestNews, install, standalone })
 				if (closed) cleanup()
 				else dispose = cleanup
 			} catch {

@@ -5,14 +5,15 @@ import { selectIsAuthenticated, selectRequiresPasswordChange } from '@/store/fea
 
 interface PublicRouteProps {
 	children: ReactNode
+	destination?: string
 }
 
-export const PublicRoute = ({ children }: PublicRouteProps) => {
+export const PublicRoute = ({ children, destination = '/dashboard' }: PublicRouteProps) => {
 	const isAuthenticated = useAppSelector(selectIsAuthenticated)
 	const requiresPasswordChange = useAppSelector(selectRequiresPasswordChange)
 
 	if (isAuthenticated) {
-		return <Navigate to={requiresPasswordChange ? '/change-password' : '/dashboard'} replace />
+		return <Navigate to={requiresPasswordChange ? '/change-password' : destination} replace />
 	}
 
 	return <>{children}</>

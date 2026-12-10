@@ -5,7 +5,7 @@ import { loginUser } from '@/store/features/auth/authSlice'
 import { selectAuthLoading, selectAuthError } from '@/store/features/auth/selector'
 import { Icon } from '@/components/Shared'
 
-export const Login = () => {
+export const Login = ({ defaultDestination = '/dashboard' }: { defaultDestination?: string }) => {
 	const dispatch = useAppDispatch()
 	const navigate = useNavigate()
 	const location = useLocation()
@@ -19,7 +19,7 @@ export const Login = () => {
 	const locationState = location.state as { from?: { pathname?: string; search?: string; hash?: string }; message?: string } | null
 	const destination = locationState?.from
 	const requestedPath = destination?.pathname
-	const safePath = requestedPath?.startsWith('/') && !requestedPath.startsWith('//') ? requestedPath : '/dashboard'
+	const safePath = requestedPath?.startsWith('/') && !requestedPath.startsWith('//') ? requestedPath : defaultDestination
 	const from = safePath === requestedPath
 		? `${safePath}${destination?.search?.startsWith('?') ? destination.search : ''}${destination?.hash?.startsWith('#') ? destination.hash : ''}`
 		: safePath

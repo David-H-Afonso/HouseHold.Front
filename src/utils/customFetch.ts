@@ -62,7 +62,7 @@ export const handleUnauthorizedAccess = () => {
 
 	if (!window.location.pathname.includes('/login')) {
 		const news = /^\/noticias\/?$/.test(window.location.pathname)
-			? { pathname: '/noticias', search: window.location.search }
+			? { pathname: '/noticias/', search: window.location.search }
 			: undefined
 		store.dispatch(forceLogout())
 		void persistor.purge().catch(() => { /* In-memory credentials are already cleared. */ })
@@ -74,7 +74,7 @@ export const handleUnauthorizedAccess = () => {
 		}
 		setTimeout(() => {
 			isHandlingUnauthorized = false
-			router.navigate('/login', news ? { replace: true, state: { from: news } } : undefined)
+			router.navigate(news ? '/noticias/entrar' : '/login', news ? { replace: true, state: { from: news } } : undefined)
 		}, REDIRECT_DELAY_MS)
 	} else {
 		isHandlingUnauthorized = false
@@ -149,6 +149,7 @@ type CustomFetchOptions = {
 	body?: any
 	params?: QueryParams
 	signal?: AbortSignal
+	keepalive?: boolean
 	timeoutMs?: number
 	baseURL?: string
 	onResponse?: (response: Response) => void
@@ -166,6 +167,7 @@ export const customFetch = async <T = any>(
 		body,
 		params,
 		signal: callerSignal,
+		keepalive,
 		timeoutMs = environment.api.timeout,
 		baseURL = environment.baseUrl,
 		onResponse,
@@ -203,6 +205,7 @@ export const customFetch = async <T = any>(
 		method,
 		headers: requestHeaders,
 		signal: controller.signal,
+		keepalive,
 		...(body !== undefined && method !== 'GET'
 			? { body: isJsonBody ? JSON.stringify(body) : body }
 			: {}),

@@ -7,16 +7,17 @@ interface ProtectedRouteProps {
 	children: ReactNode
 	adminOnly?: boolean
 	allowPasswordChangeRequired?: boolean
+	signInPath?: string
 }
 
-export const ProtectedRoute = ({ children, adminOnly = false, allowPasswordChangeRequired = false }: ProtectedRouteProps) => {
+export const ProtectedRoute = ({ children, adminOnly = false, allowPasswordChangeRequired = false, signInPath = '/login' }: ProtectedRouteProps) => {
 	const location = useLocation()
 	const isAuthenticated = useAppSelector(selectIsAuthenticated)
 	const isAdmin = useAppSelector(selectIsAdmin)
 	const requiresPasswordChange = useAppSelector(selectRequiresPasswordChange)
 
 	if (!isAuthenticated) {
-		return <Navigate to='/login' state={{ from: location }} replace />
+		return <Navigate to={signInPath} state={{ from: location }} replace />
 	}
 
 	if (requiresPasswordChange && !allowPasswordChangeRequired) {
