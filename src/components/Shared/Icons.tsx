@@ -29,6 +29,7 @@ export const Icon = ({ name, ...props }: SVGProps<SVGSVGElement> & { name: strin
 		search: <><circle cx='10.8' cy='10.8' r='5.8' /><path d='m15.4 15.4 4.1 4.1' /></>,
 		account: <><circle cx='12' cy='8' r='3.2' /><path d='M5 19v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1' /></>,
 		tracking: <><path d='M5 18V5h14v14H5Z' /><path d='m7.5 14 3-3 2 2 3.5-4' /></>,
+		news: <path d='M7 4h12v16H7z M7 8H4v10a2 2 0 0 0 2 2h1 M10 8h6 M10 12h6 M10 16h4' />,
 		terminal: <><rect x='3.5' y='5' width='17' height='14' rx='2' /><path d='m7.5 9 3 3-3 3m5.5 0h3.5' /></>,
 		alert: <><circle cx='12' cy='12' r='8.5' /><path d='M12 8.5v4.2m0 3h.01' /></>,
 		inbox: <><path d='M4 13 7 6h10l3 7v5H4v-5Z' /><path d='M4 13h5l1 2h4l1-2h5' /></>,

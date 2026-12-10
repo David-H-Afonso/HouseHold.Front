@@ -61,6 +61,9 @@ export const handleUnauthorizedAccess = () => {
 	pendingRequests.clear()
 
 	if (!window.location.pathname.includes('/login')) {
+		const news = /^\/noticias\/?$/.test(window.location.pathname)
+			? { pathname: '/noticias', search: window.location.search }
+			: undefined
 		store.dispatch(forceLogout())
 		void persistor.purge().catch(() => { /* In-memory credentials are already cleared. */ })
 		sessionStorage.clear()
@@ -71,7 +74,7 @@ export const handleUnauthorizedAccess = () => {
 		}
 		setTimeout(() => {
 			isHandlingUnauthorized = false
-			router.navigate('/login')
+			router.navigate('/login', news ? { replace: true, state: { from: news } } : undefined)
 		}, REDIRECT_DELAY_MS)
 	} else {
 		isHandlingUnauthorized = false

@@ -24,7 +24,10 @@ export const workspaces: WorkspaceArea[] = [
 		{ to: '/pokemon', label: 'Pokémon', icon: 'pokemon' },
 		{ to: '/warcraft', label: 'Warcraft', icon: 'warcraft' },
 	] },
-	{ id: 'tracking', label: 'Seguimiento', to: '/seguimiento', icon: 'tracking', links: [] },
+	{ id: 'tracking', label: 'Seguimiento', to: '/seguimiento', icon: 'tracking', links: [
+		{ to: '/seguimiento', label: 'Seguimiento', icon: 'tracking' },
+		{ to: '/noticias', label: 'Noticias', icon: 'news' },
+	] },
 	{ id: 'services', label: 'Services', to: '/apps', icon: 'apps', links: [
 		{ to: '/apps', label: 'Apps', icon: 'apps' },
 		{ to: '/workflows', label: 'Workflows', icon: 'workflows' },
