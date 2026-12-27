@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type RefObject } from 'react'
+import { useEffect, useId, useState, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useModalFocus } from '@/hooks/useModalFocus'
 import { Icon } from './Icons'
@@ -12,6 +12,7 @@ interface ConfirmActionDialogProps {
 	requiredPhrase?: string
 	busy?: boolean
 	error?: string | null
+	children?: ReactNode
 	onConfirm: () => void
 	onCancel: () => void
 }
@@ -25,6 +26,7 @@ export const ConfirmActionDialog = ({
 	requiredPhrase,
 	busy = false,
 	error,
+	children,
 	onConfirm,
 	onCancel,
 }: ConfirmActionDialogProps) => {
@@ -66,6 +68,7 @@ export const ConfirmActionDialog = ({
 							aria-describedby={error ? errorId : undefined}
 						/>
 					</label>}
+					{children}
 					{error && <p className='confirm-dialog__error' id={errorId} role='alert'>{error}</p>}
 					<div className='confirm-dialog__actions'>
 						<button type='button' className='button-secondary' onClick={cancel} disabled={busy}>{labels.cancel}</button>

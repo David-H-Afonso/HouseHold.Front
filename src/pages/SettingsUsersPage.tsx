@@ -13,6 +13,7 @@ const UserEditor = ({ user, onUpdated, onNotice, onSecret, onError }: { user: Us
 	const [confirmReset, setConfirmReset] = useState(false)
 	const [resetting, setResetting] = useState(false)
 	const [resetError, setResetError] = useState<string | null>(null)
+	const [newPassword, setNewPassword] = useState('')
 	const save = async () => {
 		setSaving(true)
 		try {
@@ -26,9 +27,9 @@ const UserEditor = ({ user, onUpdated, onNotice, onSecret, onError }: { user: Us
 		setResetting(true)
 		setResetError(null)
 		try {
-			const result = await operationsService.resetPassword(user.id)
+			const result = await operationsService.resetPassword(user.id, newPassword)
 			if (result.temporaryPassword) onSecret({ title: `Temporary password for ${user.userName}`, value: result.temporaryPassword, detail: 'Copy it now and share it through a trusted channel. It will not be shown again.' })
-			else onNotice(`Password reset for ${user.userName}.`)
+			else onNotice(`Password changed for ${user.userName}.`)
 			setConfirmReset(false)
 		} catch { setResetError('The password could not be reset.') }
 		finally { setResetting(false) }
@@ -37,8 +38,8 @@ const UserEditor = ({ user, onUpdated, onNotice, onSecret, onError }: { user: Us
 		<div className='user-editor__identity'><label><span>Name</span><input name={`userName-${user.id}`} value={draft.userName} onChange={event => setDraft({ ...draft, userName: event.target.value })} /></label><label><span>Email</span><input name={`email-${user.id}`} type='email' value={draft.email} onChange={event => setDraft({ ...draft, email: event.target.value })} autoComplete='email' spellCheck={false} /></label></div>
 		<label className='user-editor__select'><span>Role</span><select name={`role-${user.id}`} value={draft.isAdmin ? 'admin' : 'member'} onChange={event => setDraft({ ...draft, isAdmin: event.target.value === 'admin' })}><option value='member'>Member</option><option value='admin'>Admin</option></select></label>
 		<label className='switch-field user-editor__active'><input type='checkbox' checked={draft.isActive} onChange={event => setDraft({ ...draft, isActive: event.target.checked })} /><span aria-hidden='true' /><div><strong>{draft.isActive ? 'Active' : 'Disabled'}</strong><small>Account access</small></div></label>
-		<div className='user-editor__actions'><button type='button' onClick={() => { setResetError(null); setConfirmReset(true) }}>Reset password</button><button type='button' onClick={() => void save()} disabled={saving}>{saving ? 'Saving…' : 'Save user'}</button></div>
-		<ConfirmActionDialog open={confirmReset} title={`Reset password for ${user.userName}?`} description='This ends their active sessions and creates a temporary password.' confirmLabel='Reset password' busy={resetting} error={resetError} onCancel={() => setConfirmReset(false)} onConfirm={() => void reset()} />
+		<div className='user-editor__actions'><button type='button' onClick={() => { setResetError(null); setNewPassword(''); setConfirmReset(true) }}>Reset password</button><button type='button' onClick={() => void save()} disabled={saving}>{saving ? 'Saving…' : 'Save user'}</button></div>
+		<ConfirmActionDialog open={confirmReset} title={`Reset password for ${user.userName}?`} description='This closes their sessions. Leave it empty to create a temporary password they must change.' confirmLabel='Reset password' busy={resetting} error={resetError} onCancel={() => setConfirmReset(false)} onConfirm={() => void reset()}><label className='confirm-dialog__field'><span>New password</span><input type='password' value={newPassword} onChange={event => setNewPassword(event.target.value)} autoComplete='new-password' maxLength={128} disabled={resetting} /></label></ConfirmActionDialog>
 	</article>
 }
 
@@ -70,8 +71,8 @@ export const SettingsUsersPage = () => {
 			setUsers((current) => [...current, result.user])
 			element.reset()
 			if (result.temporaryPassword) setOneUseValue({ title: `Temporary password for ${result.user.userName}`, value: result.temporaryPassword, detail: 'Copy it now and share it through a trusted channel. It will not be shown again.' })
-			setNotice(`${result.user.userName} was created. Their temporary password must be changed after sign-in.`)
-		} catch { setError('The user could not be created.') }
+			setNotice(`${result.user.userName} was created. ${result.temporaryPassword ? 'Their temporary password must be changed after sign-in.' : 'They can sign in now.'}`)
+		} catch { setError('The user could not be created. The name or the email may already be in use.') }
 		finally { setSubmitting(null) }
 	}
 
@@ -103,7 +104,7 @@ export const SettingsUsersPage = () => {
 				<form className='settings-form-card' aria-label='Create invitation' onSubmit={invite}><p>Send a single-use link so the invitee can set their password.</p><label className='settings-field'><span>Name</span><input name='userName' required /></label><label className='settings-field'><span>Email</span><input name='email' type='email' required /></label><label className='settings-field'><span>Role</span><select name='role'><option>Member</option><option>Admin</option></select></label><label className='settings-field'><span>Expires</span><select name='expiresInHours' defaultValue='24'><option value='1'>1 hour</option><option value='24'>24 hours</option><option value='72'>3 days</option></select></label><button className='button-primary' type='submit' disabled={submitting !== null}>{submitting === 'invite' ? 'Creating…' : 'Create invitation'}</button></form>
 			</details>
 			<details className='settings-section settings-user-entry'><summary>Create a user directly</summary>
-				<form className='settings-form-card' aria-label='Create user' onSubmit={createUser}><p>The password is temporary and must be changed after sign-in.</p><label className='settings-field'><span>Name</span><input name='userName' required /></label><label className='settings-field'><span>Email</span><input name='email' type='email' required /></label><label className='settings-field'><span>Temporary password</span><input name='password' type='password' minLength={12} autoComplete='new-password' required /></label><label className='settings-field'><span>Role</span><select name='role'><option>Member</option><option>Admin</option></select></label><button className='button-primary' type='submit' disabled={submitting !== null}>{submitting === 'create' ? 'Creating…' : 'Create user'}</button></form>
+				<form className='settings-form-card' aria-label='Create user' onSubmit={createUser}><p>Leave the password empty to create a temporary one, to be changed after sign-in.</p><label className='settings-field'><span>Name</span><input name='userName' required /></label><label className='settings-field'><span>Email</span><input name='email' type='email' required /></label><label className='settings-field'><span>Password</span><input name='password' type='password' maxLength={128} autoComplete='new-password' /></label><label className='settings-field'><span>Role</span><select name='role'><option>Member</option><option>Admin</option></select></label><button className='button-primary' type='submit' disabled={submitting !== null}>{submitting === 'create' ? 'Creating…' : 'Create user'}</button></form>
 			</details>
 		</div>
 	</div>

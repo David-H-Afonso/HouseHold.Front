@@ -9,6 +9,7 @@ import type {
 	LoginResponse,
 	MeResponse,
 	UserDto,
+	UserSessionDto,
 } from '@/models/api/Auth'
 import type { RedeemInvitationRequest } from '@/models/api/Operations'
 
@@ -29,7 +30,7 @@ class AuthService {
 			body: JSON.stringify(credentials),
 		})
 		if (!res.ok) {
-			if (res.status === 401) throw new Error('Invalid email or password')
+			if (res.status === 401) throw new Error('Wrong user name, email or password')
 			throw new Error(res.status === 429 ? 'Too many sign-in attempts. Wait and try again.' : 'Sign in is temporarily unavailable.')
 		}
 		return res.json()
@@ -59,6 +60,18 @@ class AuthService {
 
 	async changePassword(request: ChangePasswordRequest): Promise<ChangePasswordResponse> {
 		return customFetch<ChangePasswordResponse>(auth.changePassword, { method: 'POST', body: request })
+	}
+
+	async getSessions(): Promise<UserSessionDto[]> {
+		return customFetch<UserSessionDto[]>(auth.sessions)
+	}
+
+	async closeSession(id: string): Promise<void> {
+		return customFetch(auth.session(id), { method: 'DELETE' })
+	}
+
+	async closeOtherSessions(): Promise<void> {
+		return customFetch(auth.sessions, { method: 'DELETE' })
 	}
 
 	/** Admin: create a new user */

@@ -1,6 +1,7 @@
 // ── Auth API models ────────────────────────────────────────────────────────
 
 export interface LoginRequest {
+	/** Email or user name. */
 	email: string
 	password: string
 }
@@ -38,7 +39,15 @@ export interface ChangePasswordRequest {
 
 export interface ChangePasswordResponse {
 	code: 'password_changed'
-	reauthenticationRequired: true
+	reauthenticationRequired: false
+}
+
+export interface UserSessionDto {
+	id: string
+	device: string | null
+	startedAt: string
+	lastUsedAt: string
+	isCurrent: boolean
 }
 
 export interface MeResponse {

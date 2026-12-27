@@ -42,11 +42,13 @@ export const Login = ({ defaultDestination = '/dashboard' }: { defaultDestinatio
 
 				<form className='login__form' onSubmit={handleSubmit}>
 					<div className='login__field'>
-						<label htmlFor='email'>Email</label>
+						<label htmlFor='email'>User name or email</label>
 						<input
 							id='email'
 							name='email'
-							type='email'
+							type='text'
+							autoCapitalize='none'
+							maxLength={320}
 							value={email}
 							onChange={(e) => setEmail(e.target.value)}
 							autoComplete='username'

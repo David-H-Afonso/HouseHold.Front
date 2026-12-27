@@ -47,10 +47,10 @@ export const InviteAcceptPage = () => {
 			<BrandMark provider='household' name='Household' size='large' />
 			<span>Household invitation</span>
 			<h1>{created ? 'Your account is ready' : 'Join your household'}</h1>
-			{created ? <><p>Sign in with the email address from your invitation and the password you just chose.</p><Link className='button-primary' to='/login'>Continue to sign in</Link></> : <form onSubmit={submit}>
+			{created ? <><p>Sign in with your name or the email address from your invitation and the password you just chose.</p><Link className='button-primary' to='/login'>Continue to sign in</Link></> : <form onSubmit={submit}>
 				{token ? <p className='invitation-token-loaded' role='status'>Invitation loaded securely from the link.</p> : <label className='settings-field'><span>Invitation token</span><input name='invitationToken' value={token} onChange={(event) => setToken(event.target.value)} autoComplete='off' autoCapitalize='off' spellCheck={false} required /></label>}
-				<label className='settings-field'><span>Password</span><input name='password' type='password' minLength={12} autoComplete='new-password' required /></label>
-				<label className='settings-field'><span>Confirm password</span><input name='confirmation' type='password' minLength={12} autoComplete='new-password' required /></label>
+				<label className='settings-field'><span>Password</span><input name='password' type='password' maxLength={128} autoComplete='new-password' required /></label>
+				<label className='settings-field'><span>Confirm password</span><input name='confirmation' type='password' maxLength={128} autoComplete='new-password' required /></label>
 				{error && <p className='error-banner' role='alert'>{error}</p>}
 				<button className='button-primary' type='submit' disabled={submitting}>{submitting ? 'Creating account…' : 'Create account'}</button>
 			</form>}

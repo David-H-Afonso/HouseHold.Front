@@ -45,8 +45,9 @@ class OperationsService {
 		return customFetch<UserDto>(environment.apiRoutes.admin.user(id), { method: 'PATCH', body: request })
 	}
 
-	resetPassword(id: string): Promise<{ temporaryPassword?: string | null }> {
-		return customFetch(environment.apiRoutes.admin.resetPassword(id), { method: 'POST' })
+	/** Without a password the server generates a temporary one. */
+	resetPassword(id: string, password?: string): Promise<{ temporaryPassword?: string | null }> {
+		return customFetch(environment.apiRoutes.admin.resetPassword(id), { method: 'POST', body: { password: password || null } })
 	}
 
 	createInvitation(request: InviteUserRequest): Promise<UserInvitation> {

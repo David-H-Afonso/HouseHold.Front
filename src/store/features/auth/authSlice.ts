@@ -31,7 +31,7 @@ export const loginUser = createAsyncThunk<LoginResponse, LoginRequest, { rejectV
 			})
 
 			if (!res.ok) {
-				if (res.status === 401) throw new Error('Invalid email or password')
+				if (res.status === 401) throw new Error('Wrong user name, email or password')
 				throw new Error(res.status === 429 ? 'Too many sign-in attempts. Wait and try again.' : 'Sign in is temporarily unavailable.')
 			}
 
@@ -77,6 +77,12 @@ const authSlice = createSlice({
 		requirePasswordChange: (state) => {
 			state.requiresPasswordChange = true
 			if (state.user) state.user.requiresPasswordChange = true
+		},
+
+		/** The temporary password was replaced; this session stays open. */
+		passwordChanged: (state) => {
+			state.requiresPasswordChange = false
+			if (state.user) state.user.requiresPasswordChange = false
 		},
 
 		/** Force logout — called by customFetch when refresh fails */
@@ -140,5 +146,5 @@ const authSlice = createSlice({
 	},
 })
 
-export const { clearError, forceLogout, logout, requirePasswordChange, setTokens } = authSlice.actions
+export const { clearError, forceLogout, logout, passwordChanged, requirePasswordChange, setTokens } = authSlice.actions
 export default authSlice.reducer

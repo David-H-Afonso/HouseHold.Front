@@ -11,6 +11,8 @@ export const apiRoutes = {
 		logoutAll: '/auth/logout-all',
 		me: '/auth/me',
 		changePassword: '/auth/change-password',
+		sessions: '/auth/sessions',
+		session: (id: string) => `/auth/sessions/${id}`,
 	},
 
 	/** Admin endpoints */

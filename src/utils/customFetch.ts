@@ -87,9 +87,25 @@ export const handleUnauthorizedAccess = () => {
 type RefreshOutcome = 'refreshed' | 'expired' | 'unavailable' | 'superseded'
 let activeRefresh: { token: string; promise: Promise<RefreshOutcome> } | null = null
 
+/** Another tab may have renewed the session already: its token is in the storage they share. */
+const adoptNewerTokens = (current: string): string => {
+	try {
+		const root = JSON.parse(localStorage.getItem('persist:root') ?? '{}')
+		const saved = typeof root.auth === 'string' ? JSON.parse(root.auth) : null
+		const sameUser = saved?.user?.userId === store.getState().auth.user?.userId
+		if (!sameUser || !saved?.refreshToken || !saved.accessToken || saved.refreshToken === current) return current
+		store.dispatch(setTokens({ accessToken: saved.accessToken, refreshToken: saved.refreshToken }))
+		return saved.refreshToken
+	} catch {
+		return current
+	}
+}
+
 const tryRefreshToken = async (): Promise<RefreshOutcome> => {
-	const { refreshToken } = store.getState().auth
-	if (!refreshToken) return 'expired'
+	const known = store.getState().auth.refreshToken
+	if (!known) return 'expired'
+	if (activeRefresh?.token === known) return activeRefresh.promise
+	const refreshToken = adoptNewerTokens(known)
 	if (activeRefresh?.token === refreshToken) return activeRefresh.promise
 
 	const promise = (async (): Promise<RefreshOutcome> => {
