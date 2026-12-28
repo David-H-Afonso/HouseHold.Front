@@ -69,6 +69,8 @@ export interface HouseholdConnection {
 	lastError?: string | null
 	hostedSettingsUrl?: string | null
 	persistentRefreshGrant?: boolean
+	/** Permissions the application offers that this link does not have yet. */
+	missingScopes?: string[] | null
 }
 
 export interface HouseholdAuthorizationResponse {

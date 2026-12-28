@@ -95,6 +95,7 @@ export const SettingsIntegrationsPage = () => {
 	const [banner, setBanner] = useState<Banner | null>(() => readCallbackBanner())
 	const [disconnectTarget, setDisconnectTarget] = useState<HouseholdConnection | null>(null)
 	const [disconnectError, setDisconnectError] = useState<string | null>(null)
+	const [checkingAll, setCheckingAll] = useState(false)
 
 	useEffect(() => {
 		const params = new URLSearchParams(window.location.search)
@@ -174,11 +175,32 @@ export const SettingsIntegrationsPage = () => {
 		}
 	}
 
-	const disconnect = async (connection: HouseholdConnection) => {
+	const linked = connections.filter(connection => connection.status !== 'Disconnected')
+	const checkAll = async () => {
+		setCheckingAll(true)
+		setError(null)
+		setBanner(null)
+		const results = await Promise.all(linked.map(async (connection) => {
+			try {
+				const updated = await integrationService.testConnection(connection.provider)
+				replaceConnection(updated)
+				return updated.status === 'Connected' ? null : connection.displayName
+			} catch {
+				return connection.displayName
+			}
+		}))
+		const failed = results.filter((name): name is string => name !== null)
+		setBanner(failed.length === 0
+			? { tone: 'success', message: 'All linked accounts are working.' }
+			: { tone: 'error', message: `Needs attention: ${failed.join(', ')}.` })
+		setCheckingAll(false)
+	}
+
+	const disconnect = async (connection: HouseholdConnection, localOnly = false) => {
 		setAction(connection.provider, 'disconnect')
 		setDisconnectError(null)
 		try {
-			await integrationService.disconnect(connection.provider)
+			await integrationService.disconnect(connection.provider, localOnly)
 			replaceConnection({
 				...connection,
 				status: 'Disconnected',
@@ -189,11 +211,14 @@ export const SettingsIntegrationsPage = () => {
 				lastValidatedAt: null,
 				lastError: null,
 				persistentRefreshGrant: false,
+				missingScopes: [],
 			})
-			setBanner({ tone: 'success', message: `${connection.displayName} was disconnected.` })
+			setBanner({ tone: 'success', message: localOnly
+				? `${connection.displayName} was removed from Household. If it still lists Household as linked, revoke it there too.`
+				: `${connection.displayName} was disconnected.` })
 			setDisconnectTarget(null)
 		} catch {
-			setDisconnectError(`${connection.displayName} is still connected. Try again when the service is available.`)
+			setDisconnectError(`${connection.displayName} did not confirm the disconnection. Try again later, or remove the link only from Household.`)
 		} finally {
 			setAction(connection.provider)
 		}
@@ -205,7 +230,10 @@ export const SettingsIntegrationsPage = () => {
 			<ModuleHeader
 				title='Account connections'
 				description='Link the accounts Household reads. With a valid grant, Household renews access in the background.'
-				actions={<Link className='button-secondary' to='/settings/integrations#connection-komga'><Icon name='tracking' />Komga</Link>}
+				actions={<>
+					{linked.length > 0 && <button type='button' className='button-secondary' onClick={() => void checkAll()} disabled={checkingAll}>{checkingAll ? 'Checking…' : 'Check all'}</button>}
+					<Link className='button-secondary' to='/settings/integrations#connection-komga'><Icon name='tracking' />Komga</Link>
+				</>}
 			/>
 			<div className='connection-explainer'><Icon name='apps' /><div><strong>Account access and service health are separate.</strong><p>Check <Link to='/apps'>Apps</Link> for reachability. Set up Jellyfin and Seerr once in <Link to='/settings/apps?section=media'>Media access</Link>.</p></div></div>
 			{user && <KomgaConnectionPanel key={user.userId} userId={user.userId} isAdmin={isAdmin} />}
@@ -234,6 +262,7 @@ export const SettingsIntegrationsPage = () => {
 						const connectedAt = formatDate(connection.connectedAt, preferences.timezone)
 						const serviceState = connection.lastError === 'provider_unavailable' ? 'Unreachable · retrying' : null
 						const keptGrant = connection.persistentRefreshGrant && (connection.status === 'Connected' || serviceState !== null)
+						const missingScopes = connection.configured && connection.status === 'Connected' ? connection.missingScopes ?? [] : []
 						const status = !connection.configured ? 'Not configured' : serviceState ?? (hostedSettings && !hasGrant ? 'Not linked locally' : statusLabels[connection.status])
 
 						return (
@@ -261,6 +290,9 @@ export const SettingsIntegrationsPage = () => {
 									{connection.lastError && (
 										<p className='connection-card__error'>{safeErrors[connection.lastError] ?? 'This connection needs attention.'}</p>
 									)}
+									{missingScopes.length > 0 && (
+										<p className='connection-card__upgrade'>New access available: {missingScopes.map((scope) => scopeNames[scope] ?? scope).join(', ')}.</p>
+									)}
 									{connection.grantedScopes.length > 0 && (
 										<details className='connection-permissions'>
 											<summary>Allowed access ({connection.grantedScopes.length})</summary>
@@ -285,13 +317,13 @@ export const SettingsIntegrationsPage = () => {
 										{action === 'test' ? 'Checking…' : 'Test'}
 										</button>
 									)}
-									{connection.configured && !keptGrant && (hostedSettings ? <a className='connection-card__primary' href={hostedSettings} target='_blank' rel='noopener noreferrer'>Open published settings <Icon name='external' /></a> : <button
+									{connection.configured && (!keptGrant || missingScopes.length > 0) && (hostedSettings ? <a className='connection-card__primary' href={hostedSettings} target='_blank' rel='noopener noreferrer'>Open published settings <Icon name='external' /></a> : <button
 										type='button'
 										className='connection-card__primary'
 										onClick={() => connect(connection)}
 									disabled={Boolean(action)}
 									>
-									{action === 'connect' ? 'Opening…' : hasGrant ? 'Reconnect' : 'Link account'}
+									{action === 'connect' ? 'Opening…' : missingScopes.length > 0 ? 'Update access' : hasGrant ? 'Reconnect' : 'Link account'}
 									</button>)}
 									{hasGrant && (
 										<button type='button' className='connection-card__danger' onClick={() => { setDisconnectError(null); setDisconnectTarget(connection) }} disabled={Boolean(action)}>
@@ -313,7 +345,9 @@ export const SettingsIntegrationsPage = () => {
 				error={disconnectError}
 				onCancel={() => { setDisconnectTarget(null); setDisconnectError(null) }}
 				onConfirm={() => void disconnect(disconnectTarget)}
-			/>}
+			>
+				{disconnectError && <button type='button' className='button-secondary' disabled={actions[disconnectTarget.provider] === 'disconnect'} onClick={() => void disconnect(disconnectTarget, true)}>Remove only from Household</button>}
+			</ConfirmActionDialog>}
 		</div>
 	)
 }

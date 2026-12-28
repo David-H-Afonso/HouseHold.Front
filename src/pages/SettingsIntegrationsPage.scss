@@ -12,6 +12,7 @@
 .connection-directory .connection-card__actions { align-items: flex-start; justify-content: flex-end; }
 .connection-card__actions svg { width: 15px; height: 15px; flex: none; }
 .connection-directory .connection-card__body { gap: 3px; }
+.connection-card__upgrade { border-inline-start: 2px solid var(--color-accent); padding-inline-start: 10px; }
 .connection-directory .connection-card__body:empty { padding: 0; }
 .connection-directory .connection-permissions summary { min-height: 44px; padding-block: 10px; color: var(--color-accent); font-weight: 610; cursor: pointer; }
 @container settings-content (max-width: 810px) {

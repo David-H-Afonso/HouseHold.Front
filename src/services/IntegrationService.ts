@@ -48,8 +48,9 @@ class IntegrationService {
 		return customFetch<HouseholdConnection>(integrations.testConnection(provider), { method: 'POST' })
 	}
 
-	disconnect(provider: HouseholdProviderId): Promise<void> {
-		return customFetch<void>(integrations.connection(provider), { method: 'DELETE' })
+	/** With `localOnly` Household forgets the link even if the application cannot confirm it. */
+	disconnect(provider: HouseholdProviderId, localOnly = false): Promise<void> {
+		return customFetch<void>(`${integrations.connection(provider)}${localOnly ? '?localOnly=true' : ''}`, { method: 'DELETE' })
 	}
 }
 
