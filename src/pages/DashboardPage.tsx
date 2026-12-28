@@ -8,7 +8,7 @@ import type { AppLauncherItem } from '@/models/api/Apps'
 import type { GameModuleItem } from '@/models/api/Games'
 import type { JellyfinModuleResponse, WorkflowRun, WorkflowsResponse } from '@/models/api/Operations'
 import type { CalendarEvent } from '@/models/api/Calendar'
-import type { PokemonModuleItem, TodayModuleResponse, TodayTask, UpcomingMedia, WarcraftWeeklyResponse } from '@/models/api/Modules'
+import type { PokemonModuleItem, TodayModuleResponse, TodayTask, TrailQuestSummary, UpcomingMedia, WarcraftWeeklyResponse } from '@/models/api/Modules'
 import { dashboardSections, type DashboardWidgetId, type DashboardWidgetPreference } from '@/models/api/Preferences'
 import type { HouseholdProviderId } from '@/models/api/Integrations'
 import { moduleService } from '@/services'
@@ -43,6 +43,7 @@ const setupWidgets: Partial<Record<DashboardWidgetId, { label: string; to: strin
 	jellywatch: { label: 'Jellywatch', to: '/settings/integrations#connection-jellywatch' },
 	jellyfin: { label: 'Jellyfin', to: '/settings/apps' },
 	warcraft: { label: 'Warcraft Archive', to: '/settings/integrations#connection-warcraft-archive' },
+	trailquest: { label: 'TrailQuest', to: '/settings/integrations#connection-trailquest' },
 	pokemon: { label: 'Beast Vault', to: '/settings/integrations#connection-beast-vault' },
 }
 const setupErrors = new Set(['provider_reconnect_required', 'provider_link_hosted', 'provider_scope_missing', 'permission_missing', 'provider_not_configured', 'jellyfin_user_not_mapped', 'jellyfin_not_configured'])
@@ -70,6 +71,7 @@ const warcraftNextStatuses = (item: WarcraftWeeklyResponse['items'][number]) => 
 	if (status === 'finished' && item.period?.toLowerCase() === 'weekly') next.push('LastWeek')
 	return next
 }
+const decimal = (value: number) => value.toLocaleString(undefined, { maximumFractionDigits: 1 })
 const workflowState = (run: WorkflowRun) => run.status === 'completed' ? (run.conclusion ?? 'unknown') : (run.status ?? 'unknown')
 type TrackingNotice = { id: string; title: string; value: string; kind: string; detail?: string }
 const calendarEventTime = (event: CalendarEvent, timeZone: string) => event.isAllDay ? 'All day' : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone }).format(new Date(event.startAtUtc))
@@ -82,15 +84,15 @@ const workflowDuration = (run: WorkflowRun) => {
 	return seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`
 }
 
-const WidgetShell = ({ id, title, accessibleLabel, provider, providerId, providerUrl, link, children, state, size }: { id: DashboardWidgetId; title?: string; accessibleLabel?: string; provider: string; providerId?: HouseholdProviderId; providerUrl?: string | null; link: string; children: ReactNode; state: ReturnType<typeof widgetState>; size: string }) => {
+const WidgetShell = ({ id, title, accessibleLabel, provider, providerId, providerUrl, link, children, state, size }: { id: DashboardWidgetId; title?: string; accessibleLabel?: string; provider: string; providerId?: HouseholdProviderId; providerUrl?: string | null; link?: string; children: ReactNode; state: ReturnType<typeof widgetState>; size: string }) => {
 	const label = title ?? provider
 	const [statusTitle, statusDescription] = readingMessages[state.errorCode ?? ''] ?? ['Provider unavailable', 'Household will retry automatically.']
 	return <section className={`operational-widget operational-widget--${id} is-${size}`} aria-label={accessibleLabel ?? label}>
 		<header className='widget-heading'><div>
 			{title ? <><h3>{title}</h3><ExternalProviderLink className='provider-link' provider={providerId} href={providerUrl}>{provider}</ExternalProviderLink></>
 				: <h3><ExternalProviderLink className='provider-link' provider={providerId} href={providerUrl}>{provider}</ExternalProviderLink></h3>}
-		</div><Link className='widget-heading__open' to={link} aria-label={`View ${accessibleLabel ?? label} in Household`}>Open <Icon name='chevronRight' /></Link></header>
-		{state.loading ? <div className='widget-skeleton' aria-label={`Preparing ${label}`}><i /><i /><i /></div> : state.error ? <div className='widget-state is-error'><strong>{statusTitle}</strong><span>{statusDescription}</span><Link to={setupWidgets[id]?.to ?? link}>Open {setupWidgets[id] ? 'connection settings' : label}</Link></div> : <>
+		</div>{link && <Link className='widget-heading__open' to={link} aria-label={`View ${accessibleLabel ?? label} in Household`}>Open <Icon name='chevronRight' /></Link>}</header>
+		{state.loading ? <div className='widget-skeleton' aria-label={`Preparing ${label}`}><i /><i /><i /></div> : state.error ? <div className='widget-state is-error'><strong>{statusTitle}</strong><span>{statusDescription}</span><Link to={setupWidgets[id]?.to ?? link ?? '/dashboard'}>Open {setupWidgets[id] ? 'connection settings' : label}</Link></div> : <>
 			{state.stale && <p className='dashboard-reading-status'>Saved reading{state.lastSuccessAt ? ` · ${new Date(state.lastSuccessAt).toLocaleString()}` : ''}. Awaiting update.</p>}
 			{children}
 		</>}
@@ -117,6 +119,7 @@ export const DashboardPage = () => {
 	const workflows = widgetState<WorkflowsResponse>(readings.data.workflows)
 	const calendar = widgetState<CalendarEvent[]>(readings.data.calendar)
 	const tracking = widgetState<TrackingNotice[]>(readings.data.tracking)
+	const trailquest = widgetState<TrailQuestSummary>(readings.data.trailquest)
 	const [pendingToday, setPendingToday] = useState(new Set<string>())
 	const [todayError, setTodayError] = useState<string | null>(null)
 	const [pendingWarcraft, setPendingWarcraft] = useState<Set<number | string>>(() => new Set())
@@ -221,6 +224,13 @@ export const DashboardPage = () => {
 		jellywatch: <WidgetShell id='jellywatch' title='Next 7 days' provider='Jellywatch' providerId='jellywatch' link='/media' state={media} size={widgetSize('jellywatch')}>{media.data?.length ? <HorizontalScroller label='Upcoming Jellywatch episodes'><div className='dashboard-carousel dashboard-carousel--media'>{media.data.map((item) => <article key={`${item.mediaItemId}-${item.seasonNumber}-${item.episodeNumber}`}><FallbackImage src={item.posterUrl} alt={`${item.seriesTitle} poster`} fallbackLabel={item.seriesTitle} /><strong>{item.seriesTitle}</strong><span>S{item.seasonNumber} E{item.episodeNumber}</span><time>{formatUpcomingDate(item, preferences.timezone)}</time></article>)}</div></HorizontalScroller> : <p className='widget-empty'>Nothing is scheduled in the provider's 7-day window.</p>}</WidgetShell>,
 		jellyfin: <WidgetShell id='jellyfin' title={jellyfin.data?.continueWatching.length ? 'Continue Watching' : 'Next Up'} provider='Jellyfin' providerUrl={jellyfin.data?.openUrl} link='/jellyfin' state={jellyfin} size={widgetSize('jellyfin')}>{jellyfinItems.length ? <HorizontalScroller label='Jellyfin dashboard media'><div className='dashboard-carousel dashboard-carousel--jellyfin'>{jellyfinItems.map((item) => { const url = safeExternalUrl(item.openUrl); const card = <><FallbackImage src={item.imageUrl} alt={`${item.name} artwork`} fallbackLabel={item.seriesName ?? item.name} /><strong>{item.seriesName ?? item.name}</strong><span>{item.name}</span></>; return url ? <a key={item.id} href={url} target='_blank' rel='noopener noreferrer'>{card}</a> : <article key={item.id}>{card}</article> })}</div></HorizontalScroller> : <p className='widget-empty'>No Continue Watching or Next Up items.</p>}</WidgetShell>,
 		warcraft: <WidgetShell id='warcraft' title='Weekly progress' provider='Warcraft Archive' providerId='warcraft-archive' link='/warcraft' state={warcraft} size={orderedWidgets.find((widget) => widget.id === 'warcraft')?.size ?? 'medium'}>{warcraft.data && <><div className='warcraft-dashboard-summary'><strong>{warcraft.data.summary.finished}<span>complete</span></strong><strong>{warcraft.data.summary.remaining}<span>remaining</span></strong><b>{warcraft.data.summary.completionPercent}%</b></div><div className='warcraft-dashboard-list'>{warcraft.data.items.filter((item) => canonicalWarcraftStatus(item.status) !== 'finished').slice(0, 4).map((item) => <div key={item.id}><span>{statusLabel(item.status)}</span><strong>{item.contentName}</strong><small>{item.characterName} · {item.difficulty}</small>{warcraftNextStatuses(item).length > 0 && <label><span className='sr-only'>Next status for {item.contentName}</span><select value='' disabled={pendingWarcraft.has(item.id)} onChange={(event) => { if (event.target.value) void updateWarcraft(item, event.target.value) }}><option value=''>{pendingWarcraft.has(item.id) ? 'Saving…' : 'Quick status…'}</option>{warcraftNextStatuses(item).map((status) => <option key={status} value={status}>{statusLabel(status)}</option>)}</select></label>}{warcraftErrors[String(item.id)] && <em role='alert'>{warcraftErrors[String(item.id)]}</em>}</div>)}</div></>}</WidgetShell>,
+		trailquest: <WidgetShell id='trailquest' title='Steps today' provider='TrailQuest' providerId='trailquest' state={trailquest} size={widgetSize('trailquest')}>
+			{trailquest.data?.steps && <><p className='dashboard-progress'><strong>{trailquest.data.steps.today.toLocaleString()}</strong><span>of {trailquest.data.steps.goal.toLocaleString()} steps · {decimal(trailquest.data.steps.distanceKm)} km</span></p>
+				<progress className='dashboard-trail-bar' aria-label='Daily step goal' max={trailquest.data.steps.goal} value={Math.min(trailquest.data.steps.today, trailquest.data.steps.goal)} /></>}
+			{trailquest.data && (trailquest.data.journey ? <div className='dashboard-trail'><strong>{trailquest.data.journey.name}</strong>
+				<span>{decimal(trailquest.data.journey.distanceKm)} of {decimal(trailquest.data.journey.totalKm)} km · {Math.floor(trailquest.data.journey.progressPercent)}%</span>
+				{trailquest.data.journey.nextCheckpoint && <span>Next: {trailquest.data.journey.nextCheckpoint} in {decimal(trailquest.data.journey.nextCheckpointRemainingKm)} km</span>}</div> : <p className='widget-empty'>No adventure in progress.</p>)}
+		</WidgetShell>,
 		pokemon: <WidgetShell id='pokemon' provider='Beast Vault' providerId='beast-vault' link='/pokemon' state={pokemon} size={widgetSize('pokemon')}>{preferences.pokemonDashboardMode === 'tag' && !preferences.pokemonDashboardTagId ? <p className='widget-empty'>Choose a Pokémon tag in Dashboard Settings.</p> : pokemon.data?.length ? <HorizontalScroller label='Dashboard Pokémon'><div className='dashboard-carousel dashboard-carousel--pokemon'>{pokemon.data.map((item) => <Link to='/pokemon' key={item.id}><FallbackImage src={item.spriteUrl} fallbackSrc={item.fallbackSpriteUrl} alt={item.nickname ?? item.speciesName} fallbackLabel={item.speciesName} /><strong>{item.nickname ?? item.speciesName}</strong><span>Lv. {item.level}</span></Link>)}</div></HorizontalScroller> : <p className='widget-empty'>No Pokémon match this dashboard view.</p>}</WidgetShell>,
 		workflows: <WidgetShell id='workflows' title='Delivery status' provider='GitHub Actions' link='/workflows' state={workflows} size={orderedWidgets.find((widget) => widget.id === 'workflows')?.size ?? 'medium'}>{workflowSummary.length ? <div className='workflow-dashboard-list'>{workflowSummary.map((run: WorkflowRun) => { const status = workflowState(run); return <div key={run.repository} aria-label={`${run.repository}: ${status.replaceAll('_', ' ')}`}><i className={`is-${status}`} aria-hidden='true' /><strong>{run.repository}</strong><span>{status.replaceAll('_', ' ')}{workflowDuration(run) ? ` · ${workflowDuration(run)}` : ''}</span></div> })}</div> : <p className='widget-empty'>No failures or running workflows. No successful run is cached yet.</p>}</WidgetShell>,
 	}

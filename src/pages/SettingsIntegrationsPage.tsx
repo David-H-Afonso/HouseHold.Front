@@ -24,6 +24,7 @@ const providerNames: Record<HouseholdProviderId, string> = {
 	jellywatch: 'Jellywatch',
 	'beast-vault': 'Beast Vault',
 	'warcraft-archive': 'Warcraft Archive',
+	trailquest: 'TrailQuest',
 }
 
 const scopeNames: Record<string, string> = {
@@ -45,6 +46,8 @@ const scopeNames: Record<string, string> = {
 	'pokemon.download': 'Download original Pokemon files',
 	'dashboard.read': 'View dashboard',
 	'tracking.status.write': 'Update tracking status',
+	'steps.read': 'View today’s steps and goal',
+	'journey.read': 'View your current adventure',
 }
 
 const statusLabels: Record<HouseholdConnectionStatus, string> = {

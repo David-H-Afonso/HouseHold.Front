@@ -9,6 +9,7 @@ export type DashboardWidgetId =
 	| 'pokemon'
 	| 'workflows'
 	| 'tracking'
+	| 'trailquest'
 
 export type DashboardWidgetSize = 'compact' | 'medium' | 'wide'
 export type PokemonSpriteSource = 'home' | 'artwork' | 'default' | 'showdown' | 'github'
@@ -25,6 +26,8 @@ export const monitoredRepositories = [
 	'David-H-Afonso/DoIt.Api',
 	'David-H-Afonso/WarcraftArchive.Front',
 	'David-H-Afonso/WarcraftArchive.Api',
+	'David-H-Afonso/TrailQuest.Front',
+	'David-H-Afonso/TrailQuest.Api',
 	'David-H-Afonso/HouseHold.Front',
 	'David-H-Afonso/HouseHold.Api',
 ] as const
@@ -37,7 +40,7 @@ export interface DashboardWidgetPreference {
 }
 
 export const dashboardSections: Array<{ id: string; title: string; widgets: DashboardWidgetId[] }> = [
-	{ id: 'daily', title: 'Daily brief', widgets: ['today', 'tracking', 'calendar'] },
+	{ id: 'daily', title: 'Daily brief', widgets: ['today', 'tracking', 'calendar', 'trailquest'] },
 	{ id: 'library', title: 'From your library', widgets: ['games', 'jellywatch', 'jellyfin', 'warcraft', 'pokemon'] },
 	{ id: 'services', title: 'Service monitor', widgets: ['app-status', 'workflows'] },
 ]
@@ -68,7 +71,7 @@ export interface ServerUserPreferences {
 }
 
 export interface ServerDashboardLayoutItem {
-	type: 'apps' | 'games' | 'doit' | 'calendar' | 'jellywatch' | 'jellyfin' | 'warcraft' | 'pokemon' | 'github-actions' | 'tracking'
+	type: 'apps' | 'games' | 'doit' | 'calendar' | 'jellywatch' | 'jellyfin' | 'warcraft' | 'pokemon' | 'github-actions' | 'tracking' | 'trailquest'
 	position: number
 	visible: boolean
 	size: 'small' | 'medium' | 'large'
@@ -97,6 +100,7 @@ export const dashboardWidgetCatalog: ReadonlyArray<{
   { id: 'pokemon', name: 'Pokémon', description: 'Favorites, recent additions, or a selected tag.', defaultSize: 'medium', allowedSizes: ['medium', 'wide'] },
 	{ id: 'workflows', name: 'Workflows', description: 'Failed, running, and recently successful builds.', defaultSize: 'medium', allowedSizes: ['compact', 'medium', 'wide'] },
 	{ id: 'tracking', name: 'Seguimiento', description: 'Nuevos capítulos, versiones y precios objetivo.', defaultSize: 'medium', allowedSizes: ['compact', 'medium', 'wide'] },
+	{ id: 'trailquest', name: 'TrailQuest', description: 'Steps today and your current walking adventure.', defaultSize: 'medium', allowedSizes: ['compact', 'medium', 'wide'] },
 ]
 
 export const createDefaultPreferences = (): UserPreferences => ({

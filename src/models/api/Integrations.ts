@@ -52,6 +52,7 @@ export type HouseholdProviderId =
 	| 'jellywatch'
 	| 'beast-vault'
 	| 'warcraft-archive'
+	| 'trailquest'
 
 export type HouseholdConnectionStatus = 'Disconnected' | 'Connected' | 'Expired' | 'Error'
 

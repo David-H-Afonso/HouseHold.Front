@@ -85,6 +85,12 @@ export interface MediaModuleResponse {
 	upcoming: UpcomingMedia[]
 }
 
+export interface TrailQuestSummary {
+	date: string
+	steps: { today: number; goal: number; distanceKm: number } | null
+	journey: { name: string; region: string; distanceKm: number; totalKm: number; progressPercent: number; nextCheckpoint: string | null; nextCheckpointRemainingKm: number } | null
+}
+
 export interface WarcraftWeeklySummary {
 	total: number
 	notStarted: number

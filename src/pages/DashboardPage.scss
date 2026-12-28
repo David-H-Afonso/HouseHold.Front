@@ -253,6 +253,11 @@
 .dashboard-task-list { display: grid; max-height: 326px; align-content: start; overflow-y: auto; scrollbar-color: var(--color-border) transparent; scrollbar-width: thin; }
 .dashboard-task-list .today-action-row { min-height: 52px; }
 
+.dashboard-trail-bar { width: 100%; height: 8px; accent-color: var(--color-accent); }
+.dashboard-trail { display: grid; gap: 3px; margin-top: 12px; border-top: 1px solid var(--color-border-subtle); padding-top: 12px; }
+.dashboard-trail strong { font-size: .85rem; }
+.dashboard-trail span { color: var(--color-text-muted); font-size: .75rem; }
+
 .warcraft-dashboard-summary { display: grid; grid-template-columns: auto auto 1fr; align-items: end; gap: 14px; border-bottom: 1px solid var(--color-border); padding-bottom: 10px; }
 .warcraft-dashboard-summary strong { font-size: 1.35rem; }
 .warcraft-dashboard-summary strong span { display: block; color: var(--color-text-muted); font-size: .72rem; }
