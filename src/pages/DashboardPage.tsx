@@ -8,7 +8,7 @@ import type { AppLauncherItem } from '@/models/api/Apps'
 import type { GameModuleItem } from '@/models/api/Games'
 import type { JellyfinModuleResponse, WorkflowRun, WorkflowsResponse } from '@/models/api/Operations'
 import type { CalendarEvent } from '@/models/api/Calendar'
-import type { PokemonModuleItem, TodayModuleResponse, TodayTask, TrailQuestSummary, UpcomingMedia, WarcraftWeeklyResponse } from '@/models/api/Modules'
+import type { PokemonModuleItem, TodayModuleResponse, MealAgendaSummary, TodayTask, TrailQuestSummary, UpcomingMedia, WarcraftWeeklyResponse } from '@/models/api/Modules'
 import { dashboardSections, type DashboardWidgetId, type DashboardWidgetPreference } from '@/models/api/Preferences'
 import type { HouseholdProviderId } from '@/models/api/Integrations'
 import { moduleService } from '@/services'
@@ -43,6 +43,7 @@ const setupWidgets: Partial<Record<DashboardWidgetId, { label: string; to: strin
 	jellywatch: { label: 'Jellywatch', to: '/settings/integrations#connection-jellywatch' },
 	jellyfin: { label: 'Jellyfin', to: '/settings/apps' },
 	warcraft: { label: 'Warcraft Archive', to: '/settings/integrations#connection-warcraft-archive' },
+	mealagenda: { label: 'MealAgenda', to: '/settings/integrations#connection-mealagenda' },
 	trailquest: { label: 'TrailQuest', to: '/settings/integrations#connection-trailquest' },
 	pokemon: { label: 'Beast Vault', to: '/settings/integrations#connection-beast-vault' },
 }
@@ -119,6 +120,7 @@ export const DashboardPage = () => {
 	const workflows = widgetState<WorkflowsResponse>(readings.data.workflows)
 	const calendar = widgetState<CalendarEvent[]>(readings.data.calendar)
 	const tracking = widgetState<TrackingNotice[]>(readings.data.tracking)
+	const mealagenda = widgetState<MealAgendaSummary>(readings.data.mealagenda)
 	const trailquest = widgetState<TrailQuestSummary>(readings.data.trailquest)
 	const [pendingToday, setPendingToday] = useState(new Set<string>())
 	const [todayError, setTodayError] = useState<string | null>(null)
@@ -224,6 +226,11 @@ export const DashboardPage = () => {
 		jellywatch: <WidgetShell id='jellywatch' title='Next 7 days' provider='Jellywatch' providerId='jellywatch' link='/media' state={media} size={widgetSize('jellywatch')}>{media.data?.length ? <HorizontalScroller label='Upcoming Jellywatch episodes'><div className='dashboard-carousel dashboard-carousel--media'>{media.data.map((item) => <article key={`${item.mediaItemId}-${item.seasonNumber}-${item.episodeNumber}`}><FallbackImage src={item.posterUrl} alt={`${item.seriesTitle} poster`} fallbackLabel={item.seriesTitle} /><strong>{item.seriesTitle}</strong><span>S{item.seasonNumber} E{item.episodeNumber}</span><time>{formatUpcomingDate(item, preferences.timezone)}</time></article>)}</div></HorizontalScroller> : <p className='widget-empty'>Nothing is scheduled in the provider's 7-day window.</p>}</WidgetShell>,
 		jellyfin: <WidgetShell id='jellyfin' title={jellyfin.data?.continueWatching.length ? 'Continue Watching' : 'Next Up'} provider='Jellyfin' providerUrl={jellyfin.data?.openUrl} link='/jellyfin' state={jellyfin} size={widgetSize('jellyfin')}>{jellyfinItems.length ? <HorizontalScroller label='Jellyfin dashboard media'><div className='dashboard-carousel dashboard-carousel--jellyfin'>{jellyfinItems.map((item) => { const url = safeExternalUrl(item.openUrl); const card = <><FallbackImage src={item.imageUrl} alt={`${item.name} artwork`} fallbackLabel={item.seriesName ?? item.name} /><strong>{item.seriesName ?? item.name}</strong><span>{item.name}</span></>; return url ? <a key={item.id} href={url} target='_blank' rel='noopener noreferrer'>{card}</a> : <article key={item.id}>{card}</article> })}</div></HorizontalScroller> : <p className='widget-empty'>No Continue Watching or Next Up items.</p>}</WidgetShell>,
 		warcraft: <WidgetShell id='warcraft' title='Weekly progress' provider='Warcraft Archive' providerId='warcraft-archive' link='/warcraft' state={warcraft} size={orderedWidgets.find((widget) => widget.id === 'warcraft')?.size ?? 'medium'}>{warcraft.data && <><div className='warcraft-dashboard-summary'><strong>{warcraft.data.summary.finished}<span>complete</span></strong><strong>{warcraft.data.summary.remaining}<span>remaining</span></strong><b>{warcraft.data.summary.completionPercent}%</b></div><div className='warcraft-dashboard-list'>{warcraft.data.items.filter((item) => canonicalWarcraftStatus(item.status) !== 'finished').slice(0, 4).map((item) => <div key={item.id}><span>{statusLabel(item.status)}</span><strong>{item.contentName}</strong><small>{item.characterName} · {item.difficulty}</small>{warcraftNextStatuses(item).length > 0 && <label><span className='sr-only'>Next status for {item.contentName}</span><select value='' disabled={pendingWarcraft.has(item.id)} onChange={(event) => { if (event.target.value) void updateWarcraft(item, event.target.value) }}><option value=''>{pendingWarcraft.has(item.id) ? 'Saving…' : 'Quick status…'}</option>{warcraftNextStatuses(item).map((status) => <option key={status} value={status}>{statusLabel(status)}</option>)}</select></label>}{warcraftErrors[String(item.id)] && <em role='alert'>{warcraftErrors[String(item.id)]}</em>}</div>)}</div></>}</WidgetShell>,
+		mealagenda: <WidgetShell id='mealagenda' title='Meals today' provider='MealAgenda' providerId='mealagenda' state={mealagenda} size={widgetSize('mealagenda')}>
+			{mealagenda.data?.meals && (mealagenda.data.meals.length ? <ul className='dashboard-meals'>{mealagenda.data.meals.map(meal => <li key={meal.id} className={meal.done ? 'is-done' : undefined}>
+				<time>{meal.time ?? (meal.type === 'prep' ? 'Prep' : '—')}</time><strong>{meal.title}</strong><span>{meal.done ? 'Done' : `${decimal(meal.servings)} ${meal.servings === 1 ? 'serving' : 'servings'}`}</span></li>)}</ul> : <p className='widget-empty'>No meals planned for today.</p>)}
+			{!!mealagenda.data?.toBuy && <p className='dashboard-meals__shopping'>{mealagenda.data.toBuy} {mealagenda.data.toBuy === 1 ? 'item' : 'items'} left to buy</p>}
+		</WidgetShell>,
 		trailquest: <WidgetShell id='trailquest' title='Steps today' provider='TrailQuest' providerId='trailquest' state={trailquest} size={widgetSize('trailquest')}>
 			{trailquest.data?.steps && <><p className='dashboard-progress'><strong>{trailquest.data.steps.today.toLocaleString()}</strong><span>of {trailquest.data.steps.goal.toLocaleString()} steps · {decimal(trailquest.data.steps.distanceKm)} km</span></p>
 				<progress className='dashboard-trail-bar' aria-label='Daily step goal' max={trailquest.data.steps.goal} value={Math.min(trailquest.data.steps.today, trailquest.data.steps.goal)} /></>}

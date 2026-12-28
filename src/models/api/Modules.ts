@@ -85,6 +85,12 @@ export interface MediaModuleResponse {
 	upcoming: UpcomingMedia[]
 }
 
+export interface MealAgendaSummary {
+	date: string
+	meals: Array<{ id: number; title: string; time: string | null; type: 'meal' | 'prep'; servings: number; done: boolean }> | null
+	toBuy: number | null
+}
+
 export interface TrailQuestSummary {
 	date: string
 	steps: { today: number; goal: number; distanceKm: number } | null

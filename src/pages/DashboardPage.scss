@@ -253,6 +253,14 @@
 .dashboard-task-list { display: grid; max-height: 326px; align-content: start; overflow-y: auto; scrollbar-color: var(--color-border) transparent; scrollbar-width: thin; }
 .dashboard-task-list .today-action-row { min-height: 52px; }
 
+.dashboard-meals { max-height: 315px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.dashboard-meals li { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: baseline; gap: 10px; padding: 9px 0; }
+.dashboard-meals li + li { border-top: 1px solid var(--color-border-subtle); }
+.dashboard-meals strong { font-size: .91rem; font-weight: 610; overflow-wrap: anywhere; }
+.dashboard-meals time, .dashboard-meals span { color: var(--color-text-muted); font-family: var(--font-data); font-size: .75rem; }
+.dashboard-meals .is-done strong { color: var(--color-text-muted); font-weight: 500; }
+.dashboard-meals__shopping { margin: 8px 0 0; border-top: 1px solid var(--color-border-subtle); color: var(--color-text-muted); padding-top: 10px; font-size: .78rem; }
+
 .dashboard-trail-bar { width: 100%; height: 8px; accent-color: var(--color-accent); }
 .dashboard-trail { display: grid; gap: 3px; margin-top: 12px; border-top: 1px solid var(--color-border-subtle); padding-top: 12px; }
 .dashboard-trail strong { font-size: .85rem; }

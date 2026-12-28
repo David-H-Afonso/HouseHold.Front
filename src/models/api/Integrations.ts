@@ -53,6 +53,7 @@ export type HouseholdProviderId =
 	| 'beast-vault'
 	| 'warcraft-archive'
 	| 'trailquest'
+	| 'mealagenda'
 
 export type HouseholdConnectionStatus = 'Disconnected' | 'Connected' | 'Expired' | 'Error'
 

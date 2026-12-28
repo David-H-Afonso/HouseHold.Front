@@ -25,6 +25,7 @@ const providerNames: Record<HouseholdProviderId, string> = {
 	'beast-vault': 'Beast Vault',
 	'warcraft-archive': 'Warcraft Archive',
 	trailquest: 'TrailQuest',
+	mealagenda: 'MealAgenda',
 }
 
 const scopeNames: Record<string, string> = {
@@ -48,6 +49,8 @@ const scopeNames: Record<string, string> = {
 	'tracking.status.write': 'Update tracking status',
 	'steps.read': 'View today’s steps and goal',
 	'journey.read': 'View your current adventure',
+	'mealplan.read': 'View your planned meals',
+	'shopping.read': 'Count what is left to buy',
 }
 
 const statusLabels: Record<HouseholdConnectionStatus, string> = {

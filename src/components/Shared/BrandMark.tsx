@@ -15,6 +15,7 @@ const labels: Record<string, string> = {
 	warcraftarchive: 'WA',
 	warcraft: 'WA',
 	trailquest: 'TQ',
+	mealagenda: 'MA',
 	github: 'GH',
 }
 

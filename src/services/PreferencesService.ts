@@ -15,7 +15,7 @@ export type PreferencePersistence = 'server' | 'device'
 const storageKey = (userId: string) => `household:preferences:${userId}`
 const frontendToServerWidget: Record<DashboardWidgetId, ServerDashboardLayoutItem['type']> = {
 	'app-status': 'apps', games: 'games', today: 'doit', calendar: 'calendar', jellywatch: 'jellywatch', jellyfin: 'jellyfin',
-	warcraft: 'warcraft', pokemon: 'pokemon', workflows: 'github-actions', tracking: 'tracking', trailquest: 'trailquest',
+	warcraft: 'warcraft', pokemon: 'pokemon', workflows: 'github-actions', tracking: 'tracking', trailquest: 'trailquest', mealagenda: 'mealagenda',
 }
 const serverToFrontendWidget = Object.fromEntries(
 	Object.entries(frontendToServerWidget).map(([frontend, server]) => [server, frontend])
